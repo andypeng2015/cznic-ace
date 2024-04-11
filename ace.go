@@ -2,8 +2,8 @@
 // Use of the source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// Package Abstract Compression Engine provides special-purpose entropy
-// coding/decoding.
+// Package Abstract Compression Engine provides special-purpose lossless
+// entropy coding/decoding.
 //
 // The algorithm used is a simplified variation of [Re-Pair], a grammar-based
 // compression algorithm.

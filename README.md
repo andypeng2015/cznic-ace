@@ -1,3 +1,4 @@
 # ace
 
-Abstract Compression Engine provides special purpose entropy coding/decoding.
+Abstract Compression Engine provides special purpose entropy lossless
+encoding/decoding.
