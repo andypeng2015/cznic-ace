@@ -114,11 +114,10 @@ func NewEncoder(window int, firstMeta Symbol, write func(Symbol)) (*Memory, erro
 // NewEncoder for more details.
 func NewDecoder(firstMeta Symbol, write func(Symbol)) (*Memory, error) {
 	return &Memory{
-		firstMeta:   firstMeta,
-		nextMeta:    firstMeta,
-		pair2symbol: map[pair]Symbol{},
-		pairs:       map[pair]struct{}{},
-		write:       write,
+		firstMeta: firstMeta,
+		nextMeta:  firstMeta,
+		pairs:     map[pair]struct{}{},
+		write:     write,
 	}, nil
 }
 
