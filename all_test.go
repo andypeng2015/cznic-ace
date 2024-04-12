@@ -77,8 +77,8 @@ func TestMemory0(t *testing.T) {
 		decoded := testDecode(t, firstMeta, encoded)
 		td := time.Since(t0)
 		t.Logf(
-			"%-30s: syms in=%9v syms out=%7v k=%5.2f%% te=%15v td=%15v",
-			in, h(r.cnt), h(len(encoded)), float64(len(encoded))/float64(r.cnt)*100, te, td,
+			"%-15s: syms in=%9v syms out=%7v k=%5.2f%% te=%15v td=%15v",
+			v, h(r.cnt), h(len(encoded)), float64(len(encoded))/float64(r.cnt)*100, te, td,
 		)
 		b, err := os.ReadFile(in)
 		if err != nil {

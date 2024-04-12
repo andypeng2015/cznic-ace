@@ -2,10 +2,13 @@
 # Use of the source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
 
-.PHONY:	clean edit editor test benchmark
+.PHONY:	clean edit editor test benchmark benchstat
 
 benchmark:
 	go test -run @ -bench . 2>&1 | tee log-benchmark
+
+benchstat:
+	go test -run @ -bench=. -count=10 2>&1 | tee log-benchstat
 
 clean:
 	rm -f log-* cpu.test mem.test *.out
