@@ -5,7 +5,7 @@
 .PHONY:	clean edit editor test benchmark
 
 benchmark:
-	go test -run @ -bench .
+	go test -run @ -bench . 2>&1 | tee log-benchmark
 
 clean:
 	rm -f log-* cpu.test mem.test *.out

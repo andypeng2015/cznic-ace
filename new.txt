@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: modernc.org/ace
+cpu: AMD Ryzen 9 3900X 12-Core Processor            
+BenchmarkEncodeEnwik6-24    	       2	 625934276 ns/op	   1.60 MB/s	13117884 B/op	    7687 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 621147818 ns/op	   1.61 MB/s	13113124 B/op	    7669 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 643185460 ns/op	   1.55 MB/s	13115096 B/op	    7686 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 600119268 ns/op	   1.67 MB/s	13104248 B/op	    7588 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 605386542 ns/op	   1.65 MB/s	13104540 B/op	    7589 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 650967145 ns/op	   1.54 MB/s	13096568 B/op	    7519 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 650096442 ns/op	   1.54 MB/s	13117012 B/op	    7702 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 639339339 ns/op	   1.56 MB/s	13109960 B/op	    7639 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 624112634 ns/op	   1.60 MB/s	13098432 B/op	    7536 allocs/op
+BenchmarkEncodeEnwik6-24    	       2	 596712778 ns/op	   1.68 MB/s	13112136 B/op	    7660 allocs/op
+BenchmarkDecodeEnwik6-24    	      14	  83724450 ns/op	  11.94 MB/s	23232854 B/op	   15249 allocs/op
+BenchmarkDecodeEnwik6-24    	      13	  83246356 ns/op	  12.01 MB/s	23231872 B/op	   15241 allocs/op
+BenchmarkDecodeEnwik6-24    	      14	  88497759 ns/op	  11.30 MB/s	23233729 B/op	   15257 allocs/op
+BenchmarkDecodeEnwik6-24    	      12	  88723763 ns/op	  11.27 MB/s	23231744 B/op	   15239 allocs/op
+BenchmarkDecodeEnwik6-24    	      16	  77000055 ns/op	  12.99 MB/s	23232279 B/op	   15243 allocs/op
+BenchmarkDecodeEnwik6-24    	      18	  86688179 ns/op	  11.54 MB/s	23232797 B/op	   15248 allocs/op
+BenchmarkDecodeEnwik6-24    	      13	  85018060 ns/op	  11.76 MB/s	23229332 B/op	   15217 allocs/op
+BenchmarkDecodeEnwik6-24    	      15	  84539183 ns/op	  11.83 MB/s	23234839 B/op	   15268 allocs/op
+BenchmarkDecodeEnwik6-24    	      16	  82881659 ns/op	  12.07 MB/s	23229435 B/op	   15219 allocs/op
+BenchmarkDecodeEnwik6-24    	      14	  83758523 ns/op	  11.94 MB/s	23226665 B/op	   15192 allocs/op
+PASS
+ok  	modernc.org/ace	47.260s

@@ -16,38 +16,36 @@
 // # Compression ratios
 //
 //	me@3900x:~/src/modernc.org/ace$ make test
-//	go test -v -timeout 24h 2>&1 | tee log-test
 //	=== RUN   TestMemory0
-//	    all_test.go:79: testdata/abcabdabcabd         : syms in=       12 syms out=      8 k=66.67% te=         5.94µs td=         1.07µs
-//	    all_test.go:79: testdata/enwik3               : syms in=    1,000 syms out=    370 k=37.00% te=      627.539µs td=        69.09µs
-//	    all_test.go:79: testdata/enwik4               : syms in=   10,000 syms out=  3,552 k=35.52% te=     6.426816ms td=       828.59µs
-//	    all_test.go:79: testdata/enwik5               : syms in=  100,000 syms out= 25,913 k=25.91% te=    65.283456ms td=     7.514765ms
-//	    all_test.go:79: testdata/enwik6               : syms in=1,000,000 syms out=195,100 k=19.51% te=   671.322969ms td=    58.679922ms
-//	    all_test.go:79: testdata/gettysburg           : syms in=    1,463 syms out=    737 k=50.38% te=      976.649µs td=       122.04µs
-//	    all_test.go:79: testdata/gettysburgx10        : syms in=   14,630 syms out=  1,497 k=10.23% te=     8.527563ms td=      479.639µs
-//	    all_test.go:79: testdata/gettysburgx100       : syms in=  146,300 syms out=  1,510 k= 1.03% te=     61.97048ms td=     2.626109ms
-//	    all_test.go:79: testdata/zero3                : syms in=    1,000 syms out=     22 k= 2.20% te=       318.01µs td=        15.38µs
-//	    all_test.go:79: testdata/zero4                : syms in=   10,000 syms out=     29 k= 0.29% te=     3.825127ms td=       121.97µs
-//	    all_test.go:79: testdata/zero5                : syms in=  100,000 syms out=     36 k= 0.04% te=    39.317265ms td=     1.194419ms
-//	    all_test.go:79: testdata/zero6                : syms in=1,000,000 syms out=     43 k= 0.00% te=    380.11824ms td=    16.316097ms
-//	--- PASS: TestMemory0 (1.33s)
+//	    all_test.go:79: testdata/abcabdabcabd         : syms in=       12 syms out=      8 k=66.67% te=         7.54µs td=         2.17µs
+//	    all_test.go:79: testdata/enwik3               : syms in=    1,000 syms out=    370 k=37.00% te=      559.809µs td=         67.4µs
+//	    all_test.go:79: testdata/enwik4               : syms in=   10,000 syms out=  3,552 k=35.52% te=     5.922903ms td=      812.179µs
+//	    all_test.go:79: testdata/enwik5               : syms in=  100,000 syms out= 25,913 k=25.91% te=    67.261135ms td=     5.925143ms
+//	    all_test.go:79: testdata/enwik6               : syms in=1,000,000 syms out=195,100 k=19.51% te=   670.067755ms td=    90.508405ms
+//	    all_test.go:79: testdata/gettysburg           : syms in=    1,463 syms out=    737 k=50.38% te=     1.310438ms td=       234.09µs
+//	    all_test.go:79: testdata/gettysburgx10        : syms in=   14,630 syms out=  1,497 k=10.23% te=    10.602627ms td=      473.579µs
+//	    all_test.go:79: testdata/gettysburgx100       : syms in=  146,300 syms out=  1,510 k= 1.03% te=    59.949765ms td=     2.503916ms
+//	    all_test.go:79: testdata/zero3                : syms in=    1,000 syms out=     22 k= 2.20% te=      316.599µs td=         15.5µs
+//	    all_test.go:79: testdata/zero4                : syms in=   10,000 syms out=     29 k= 0.29% te=     3.699476ms td=       121.07µs
+//	    all_test.go:79: testdata/zero5                : syms in=  100,000 syms out=     36 k= 0.04% te=    38.300292ms td=     1.141558ms
+//	    all_test.go:79: testdata/zero6                : syms in=1,000,000 syms out=     43 k= 0.00% te=   390.746988ms td=    10.888656ms
+//	--- PASS: TestMemory0 (1.36s)
 //	PASS
-//	ok      modernc.org/ace 1.331s
+//	ok  	modernc.org/ace	1.366s
 //	me@3900x:~/src/modernc.org/ace$
 //
 // # Performance
 //
 //	me@3900x:~/src/modernc.org/ace$ make benchmark
-//	go test -run @ -bench .
+//	me@3900x:~/src/modernc.org/ace$
 //	goos: linux
 //	goarch: amd64
 //	pkg: modernc.org/ace
-//	cpu: AMD Ryzen 9 3900X 12-Core Processor
-//	BenchmarkEncodeEnwik6-24        2       798291380 ns/op         1.25 MB/s      22107988 B/op   15272 allocs/op
-//	BenchmarkDecodeEnwik6-24       15        89367966 ns/op        11.19 MB/s      23235258 B/op   15266 allocs/op
+//	cpu: AMD Ryzen 9 3900X 12-Core Processor            
+//	BenchmarkEncodeEnwik6-24    	       2	 638020656 ns/op	   1.57 MB/s	13116684 B/op	    7699 allocs/op
+//	BenchmarkDecodeEnwik6-24    	      13	  82602987 ns/op	  12.11 MB/s	23232729 B/op	   15247 allocs/op
 //	PASS
-//	ok      modernc.org/ace 5.432s
-//	me@3900x:~/src/modernc.org/ace$
+//	ok  	modernc.org/ace	4.453s
 //
 // [Re-Pair]: https://en.wikipedia.org/wiki/Re-Pair
 package ace // import "modernc.org/ace"
@@ -78,15 +76,18 @@ type Memory struct {
 	prevValid bool
 }
 
-func newMemory(window int, firstMeta Symbol, write func(Symbol)) (*Memory, error) {
-	return &Memory{
+func newMemory(window int, firstMeta Symbol, write func(Symbol), decode bool) (*Memory, error) {
+	r := &Memory{
 		firstMeta:   firstMeta,
 		nextMeta:    firstMeta,
 		pair2symbol: pair2symbol{},
-		symbol2pair: symbol2pair{},
-		window:      make([]Symbol, 0, window),
-		write:       write,
-	}, nil
+		window: make([]Symbol, 0, window),
+		write:  write,
+	}
+	if decode {
+		r.symbol2pair = symbol2pair{}
+	}
+	return r, nil
 }
 
 // NewEncoder returns a newly created Memory suitable for encoding.
@@ -116,14 +117,14 @@ func newMemory(window int, firstMeta Symbol, write func(Symbol)) (*Memory, error
 // produces the same sequence. In other words, no symbol pair appears more than
 // once in the encoded sequence.
 func NewEncoder(window int, firstMeta Symbol, write func(Symbol)) (*Memory, error) {
-	return newMemory(max(window, 2), firstMeta, write)
+	return newMemory(max(window, 2), firstMeta, write, false)
 }
 
 // NewDecoder returns a newly created Memory suitable for decoding. The value
 // of 'firstMeta' must be the same one used to encode the sequence. See
 // NewEncoder for more details.
 func NewDecoder(firstMeta Symbol, write func(Symbol)) (*Memory, error) {
-	return newMemory(0, firstMeta, write)
+	return newMemory(0, firstMeta, write, true)
 }
 
 func (m *Memory) learn(s Symbol) {
@@ -132,7 +133,9 @@ func (m *Memory) learn(s Symbol) {
 		if _, ok := m.pair2symbol[p]; !ok {
 			t := m.nextMeta
 			m.pair2symbol[p] = t
-			m.symbol2pair[t] = p
+			if m.symbol2pair != nil {
+				m.symbol2pair[t] = p
+			}
 			m.nextMeta++
 		}
 	}
