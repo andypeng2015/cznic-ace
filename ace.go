@@ -97,13 +97,31 @@ func newMemory(window int, firstMeta Symbol, write func(Symbol)) (*Memory, error
 //
 // The 'write' function is called to create the output sequence.
 //
-// All symbols passed latter (*Memory).Encode method must be in [0, firstMeta).
-// Meta symbols may overflow the maximum Symbol value, this is not detected.
+// The encoded sequence is self-describing, meaning there is no separate
+// dictionary that needs to be stored/transmitted etc.
+//
+// All symbols passed latter to Encode method must be in [0, firstMeta).  Meta
+// symbols may overflow the maximum Symbol value, this is not detected.
+//
+// The only parameter that the Encoder and Decoder must agree upon is the
+// cardinality of the alphabet of the sequence being encoded, ie. the value of
+// the 'firtsMeta' argument. If the input sequence consists of, say ASCII-only
+// characters, this value would be 128.  For a byte sequence pass 256. If the
+// symbols are Unicode runes then unicode.MaxRune+1 is a safe value of the
+// 'firstMeta' argument. An easy way how to share this value without prior
+// knowledge of the decoder could be, for example, to prepend the 'firstMeta'
+// value to the output sequence, so the decoder can read it back.
+//
+// Re-encoding the encoded sequence with correctly adjusted 'firstMeta'
+// produces the same sequence. In other words, no symbol pair appears more than
+// once in the encoded sequence.
 func NewEncoder(window int, firstMeta Symbol, write func(Symbol)) (*Memory, error) {
 	return newMemory(max(window, 2), firstMeta, write)
 }
 
-// NewDecoder returns a newly created Memory suitable for decoding.
+// NewDecoder returns a newly created Memory suitable for decoding. The value
+// of 'firstMeta' must be the same one used to encode the sequence. See
+// NewEncoder for more details.
 func NewDecoder(firstMeta Symbol, write func(Symbol)) (*Memory, error) {
 	return newMemory(0, firstMeta, write)
 }
@@ -164,8 +182,7 @@ func (m *Memory) decode(s Symbol) {
 	}
 }
 
-// Decode reconstructs the symbol sequence that 's' represents. The value of
-// window used to create the receiver is not used.
+// Decode reconstructs the symbol sequence that 's' represents.
 func (m *Memory) Decode(s Symbol) {
 	m.decode(s)
 	m.learn(s)
