@@ -40,7 +40,7 @@
 //	goos: linux
 //	goarch: amd64
 //	pkg: modernc.org/ace
-//	cpu: AMD Ryzen 9 3900X 12-Core Processor            
+//	cpu: AMD Ryzen 9 3900X 12-Core Processor
 //	BenchmarkEncodeEnwik6-24               6     255495376 ns/op       3.91 MB/s    13102778 B/op       7572 allocs/op
 //	BenchmarkDecodeEnwik6-24             100      19666232 ns/op      50.85 MB/s     9355974 B/op         64 allocs/op
 //	PASS
@@ -69,8 +69,6 @@ type Memory struct {
 	reduceIndex int
 	window      []Symbol
 	write       func(Symbol)
-
-	prevValid bool
 }
 
 // NewEncoder returns a newly created Memory suitable for encoding.
@@ -148,7 +146,7 @@ func (m *Memory) reduce() {
 	m.window = slices.Delete(m.window, 0, 1)
 	m.reduceIndex = 0
 	m.write(s)
-	if m.prevValid {
+	if m.pos != 0 {
 		p := pair{m.prev, s}
 		if _, ok := m.pair2Pos[p]; !ok {
 			m.pair2Pos[p] = m.pos - 1
@@ -156,7 +154,6 @@ func (m *Memory) reduce() {
 	}
 	m.pos++
 	m.prev = s
-	m.prevValid = true
 }
 
 func (m *Memory) decode(s Symbol) {
