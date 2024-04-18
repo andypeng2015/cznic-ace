@@ -1,7 +1,7 @@
 # ace
 
-Abstract Compression Engine provides special-purpose lossless entropy 
-encoding/decoding.
+Package ace is an Abstract Compression Engine providing special-purpose
+lossless entropy coding/decoding.
 
 The algorithm used is a simplified variation of
 [Re-Pair](https://en.wikipedia.org/wiki/Re-Pair), a grammar-based compression
@@ -9,8 +9,16 @@ algorithm.
 
 No wire/transport format is provided, hence the "abstract" part of the name.
 
-The engine is not practical for huge files as it consumes several bytes per
-every sequence symbol.
+The engine is not practical for very long input sequences/huge files as both
+encoding and decoding consumes several bytes of memory per every sequence
+symbol.
+
+Symbols are 32 bit unsigned numbers, the length of the output sequence is
+limited to 2^32 symbols. However, many machines will run out of memory long
+before handling output sequences of such length.
+
+It is usually possible to encode and later decode a 10^9 symbol sequence on a
+16 GB RAM machine.
 
 # Compression ratios
 

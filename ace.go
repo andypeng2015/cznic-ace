@@ -2,16 +2,24 @@
 // Use of the source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// Package Abstract Compression Engine provides special-purpose lossless
-// entropy coding/decoding.
+// Package ace is an Abstract Compression Engine providing special-purpose
+// lossless entropy coding/decoding.
 //
 // The algorithm used is a simplified variation of [Re-Pair], a grammar-based
 // compression algorithm.
 //
 // No wire/transport format is provided, hence the "abstract" part of the name.
 //
-// The engine is not practical for huge files as it consumes several bytes per
-// every sequence symbol.
+// The engine is not practical for very long input sequences/huge files as both
+// encoding and decoding consumes several bytes of memory per every sequence
+// symbol.
+//
+// Symbols are 32 bit unsigned numbers, the length of the output sequence is
+// limited to 2^32 symbols. However, many machines will run out of memory long
+// before handling output sequences of such length.
+//
+// It is usually possible to encode and later decode a 10^9 symbol sequence on
+// a 16 GB RAM machine.
 //
 // # Compression ratios
 //
@@ -59,10 +67,9 @@ type Symbol uint32
 
 type pair struct{ a, b Symbol }
 
-// Memory represents what the engine has learned.
-type Memory struct {
+// Encoder represents the encoding state.
+type Encoder struct {
 	firstMeta   Symbol
-	grammar     []Symbol
 	pair2Pos    map[pair]uint32
 	pos         uint32
 	prev        Symbol
@@ -71,34 +78,23 @@ type Memory struct {
 	write       func(Symbol)
 }
 
-// NewEncoder returns a newly created Memory suitable for encoding.
+// NewEncoder returns a newly created Encoder.
 //
 // The 'window' parameter sets the size of the compression window.  The
 // compression ratio may improve with larger values, but the improvements
-// diminish quickly. A usable value for text sequences is ~32.
+// diminish quickly. A usable value for textual input sequences is ~32.
 //
-// The 'write' function is called to create the output sequence.
+// The 'write' function is called to add symbols to the encoded sequence.
 //
-// The encoded sequence is self-describing, meaning there is no separate
-// dictionary that needs to be stored/transmitted etc.
-//
-// All symbols passed latter to Encode method must be in [0, firstMeta).  Meta
-// symbols may overflow the maximum Symbol value, this is not detected.
-//
-// The only parameter that the Encoder and Decoder must agree upon is the
-// cardinality of the alphabet of the sequence being encoded, ie. the value of
-// the 'firtsMeta' argument. If the input sequence consists of, say ASCII-only
-// characters, this value would be 128.  For a byte sequence pass 256. If the
-// symbols are Unicode runes then unicode.MaxRune+1 is a safe value of the
-// 'firstMeta' argument. An easy way how to share this value without prior
-// knowledge of the decoder could be, for example, to prepend the 'firstMeta'
-// value to the output sequence, so the decoder can read it back.
-//
-// Re-encoding the encoded sequence with correctly adjusted 'firstMeta'
-// produces the same sequence. In other words, no symbol pair appears more than
-// once in the encoded sequence.
-func NewEncoder(window int, firstMeta Symbol, write func(Symbol)) (*Memory, error) {
-	return &Memory{
+// The 'firstMeta' argument declares the limit of the values in the input
+// sequence. If the input consists of, say ASCII-only characters, the value is
+// 128 (or higher). For a byte sequence pass 256. If the symbols are Unicode
+// runes then unicode.MaxRune+1 is a safe value of the 'firstMeta' argument. A
+// possible way how to share this value without prior knowledge of the decoder
+// could be, for example, to prepend the 'firstMeta' value to the output
+// sequence, so the decoder can read it back.
+func NewEncoder(window int, firstMeta Symbol, write func(Symbol)) (*Encoder, error) {
+	return &Encoder{
 		firstMeta: firstMeta,
 		pair2Pos:  map[pair]uint32{},
 		window:    make([]Symbol, 0, max(window, 2)),
@@ -106,69 +102,82 @@ func NewEncoder(window int, firstMeta Symbol, write func(Symbol)) (*Memory, erro
 	}, nil
 }
 
-// NewDecoder returns a newly created Memory suitable for decoding. The value
-// of 'firstMeta' must be the same one used to encode the sequence. See
-// NewEncoder for more details.
-func NewDecoder(firstMeta Symbol, write func(Symbol)) (*Memory, error) {
-	return &Memory{
+// Encode adds the encoding of 's' to the encoded sequence.
+//
+// The 's' argument must be in [0, firstMeta).
+func (e *Encoder) Encode(s Symbol) {
+	if len(e.window) == cap(e.window) {
+		e.reduce()
+	}
+	e.window = append(e.window, s)
+}
+
+// Flush flushes the output sequence.
+func (e *Encoder) Flush() {
+	for len(e.window) != 0 {
+		e.reduce()
+	}
+}
+
+func (e *Encoder) reduce() {
+	for i := e.reduceIndex; i < len(e.window)-1; i++ {
+		p := pair{e.window[i], e.window[i+1]}
+		if pos, ok := e.pair2Pos[p]; ok {
+			e.window[i] = Symbol(pos) + e.firstMeta
+			e.window = slices.Delete(e.window, i+1, i+2)
+			e.reduceIndex = max(0, i-1)
+			return
+		}
+	}
+
+	s := e.window[0]
+	e.window = slices.Delete(e.window, 0, 1)
+	e.reduceIndex = 0
+	e.write(s)
+	if e.pos != 0 {
+		p := pair{e.prev, s}
+		if _, ok := e.pair2Pos[p]; !ok {
+			e.pair2Pos[p] = e.pos - 1
+		}
+	}
+	e.pos++
+	e.prev = s
+}
+
+// Decoder represents the decoding state.
+type Decoder struct {
+	firstMeta Symbol
+	grammar   []Symbol
+	write     func(Symbol)
+}
+
+// NewDecoder returns a newly created Decoder. The value of 'firstMeta'
+// argument must be the same one used to encode the sequence. See NewEncoder
+// for more details.
+//
+// The 'firstMeta' argument must be the same value used to encode the sequence.
+//
+// The 'write' function is called to add symbols to the decoded sequence.
+func NewDecoder(firstMeta Symbol, write func(Symbol)) (*Decoder, error) {
+	return &Decoder{
 		firstMeta: firstMeta,
 		write:     write,
 	}, nil
 }
 
-// Encode adds encoding of s to the output sequence.
-func (m *Memory) Encode(s Symbol) {
-	if len(m.window) == cap(m.window) {
-		m.reduce()
-	}
-	m.window = append(m.window, s)
-}
-
-// FinishEncode flushes the output sequence.
-func (m *Memory) FinishEncode() {
-	for len(m.window) != 0 {
-		m.reduce()
-	}
-}
-
-func (m *Memory) reduce() {
-	for i := m.reduceIndex; i < len(m.window)-1; i++ {
-		p := pair{m.window[i], m.window[i+1]}
-		if pos, ok := m.pair2Pos[p]; ok {
-			m.window[i] = Symbol(pos) + m.firstMeta
-			m.window = slices.Delete(m.window, i+1, i+2)
-			m.reduceIndex = max(0, i-1)
-			return
-		}
-	}
-
-	s := m.window[0]
-	m.window = slices.Delete(m.window, 0, 1)
-	m.reduceIndex = 0
-	m.write(s)
-	if m.pos != 0 {
-		p := pair{m.prev, s}
-		if _, ok := m.pair2Pos[p]; !ok {
-			m.pair2Pos[p] = m.pos - 1
-		}
-	}
-	m.pos++
-	m.prev = s
-}
-
-func (m *Memory) decode(s Symbol) {
+func (d *Decoder) decode(s Symbol) {
 	switch {
-	case s >= m.firstMeta:
-		s -= m.firstMeta
-		m.decode(m.grammar[s])
-		m.decode(m.grammar[s+1])
+	case s >= d.firstMeta:
+		s -= d.firstMeta
+		d.decode(d.grammar[s])
+		d.decode(d.grammar[s+1])
 	default:
-		m.write(s)
+		d.write(s)
 	}
 }
 
-// Decode reconstructs the symbol sequence that 's' represents.
-func (m *Memory) Decode(s Symbol) {
-	m.decode(s)
-	m.grammar = append(m.grammar, s)
+// Decode adds the expansion of 's' to the decoded sequence.
+func (d *Decoder) Decode(s Symbol) {
+	d.decode(s)
+	d.grammar = append(d.grammar, s)
 }

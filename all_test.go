@@ -128,7 +128,7 @@ type symbolReader interface {
 }
 
 func testEncode(t testing.TB, window int, firstMeta Symbol, in symbolReader) (r []Symbol) {
-	m, err := NewEncoder(window, firstMeta, func(s Symbol) { r = append(r, s) })
+	e, err := NewEncoder(window, firstMeta, func(s Symbol) { r = append(r, s) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,20 +143,20 @@ func testEncode(t testing.TB, window int, firstMeta Symbol, in symbolReader) (r 
 			t.Fatal(err)
 		}
 
-		m.Encode(s)
+		e.Encode(s)
 	}
-	m.FinishEncode()
+	e.Flush()
 	return r
 }
 
 func testDecode(t testing.TB, firstMeta Symbol, in []Symbol) (r []byte) {
-	m, err := NewDecoder(firstMeta, func(s Symbol) { r = append(r, byte(s)) })
+	d, err := NewDecoder(firstMeta, func(s Symbol) { r = append(r, byte(s)) })
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	for _, v := range in {
-		m.Decode(v)
+		d.Decode(v)
 	}
 	return r
 }
