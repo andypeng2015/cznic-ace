@@ -151,7 +151,7 @@ type Decoder struct {
 	write     func(Symbol)
 }
 
-// NewDecoder returns a newly created Decoder. The value of 'firstMeta'
+// NewDecoder returns a newly created Decoder. The value of the 'firstMeta'
 // argument must be the same one used to encode the sequence. See NewEncoder
 // for more details.
 //
