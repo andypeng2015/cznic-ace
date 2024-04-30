@@ -52,6 +52,26 @@
 //
 //	$ ace bar.ace foo
 //
+// # Samples
+//
+//	=== RUN   TestRoundTrip
+//	    all_test.go:109: abcabdabcabd   : bytes in=           12 bytes out=           10 k=83.33% te=         36.2µs td=        38.51µs
+//	    all_test.go:109: enwik3         : bytes in=        1,000 bytes out=          432 k=43.20% te=        322.2µs td=        67.62µs
+//	    all_test.go:109: enwik4         : bytes in=       10,000 bytes out=        4,978 k=49.78% te=     3.157548ms td=       420.29µs
+//	    all_test.go:109: enwik5         : bytes in=      100,000 bytes out=       44,749 k=44.75% te=     24.44593ms td=     4.734127ms
+//	    all_test.go:109: enwik6         : bytes in=    1,000,000 bytes out=      406,561 k=40.66% te=   218.019833ms td=    48.419003ms
+//	    all_test.go:109: enwik7         : bytes in=   10,000,000 bytes out=    3,860,431 k=38.60% te=   2.630216717s td=   531.453043ms
+//	    all_test.go:109: enwik8         : bytes in=  100,000,000 bytes out=   35,477,444 k=35.48% te=  28.991318603s td=   6.382845228s
+//	    all_test.go:109: enwik9         : bytes in=1,000,000,000 bytes out=  291,087,860 k=29.11% te= 5m5.751635121s td=1m15.112020041s
+//	    all_test.go:109: gettysburg     : bytes in=        1,463 bytes out=          891 k=60.90% te=      677.359µs td=       105.77µs
+//	    all_test.go:109: gettysburgx10  : bytes in=       14,630 bytes out=        1,932 k=13.21% te=     1.922068ms td=      647.689µs
+//	    all_test.go:109: gettysburgx100 : bytes in=      146,300 bytes out=        1,950 k= 1.33% te=      9.58534ms td=     6.132015ms
+//	    all_test.go:109: zero3          : bytes in=        1,000 bytes out=           26 k= 2.60% te=        98.25µs td=        53.63µs
+//	    all_test.go:109: zero4          : bytes in=       10,000 bytes out=           34 k= 0.34% te=       519.71µs td=      222.599µs
+//	    all_test.go:109: zero5          : bytes in=      100,000 bytes out=           42 k= 0.04% te=     5.172695ms td=     1.972528ms
+//	    all_test.go:109: zero6          : bytes in=    1,000,000 bytes out=           50 k= 0.01% te=    49.813767ms td=     19.51589ms
+//	--- PASS: TestRoundTrip (420.77s)
+//
 // [Zip bomb]: https://en.wikipedia.org/wiki/Zip_bomb
 package main // import "modernc.org/ace/ace"
 
