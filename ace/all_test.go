@@ -140,7 +140,7 @@ func TestGraph(t *testing.T) {
 	}
 
 	const src = `
-set term dumb size 150,45
+set term dumb size 135,40
 set format y "%g %%"
 set grid
 $data << EOD
