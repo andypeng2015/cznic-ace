@@ -5,13 +5,16 @@
 // Command ace demonstrates a concrete implementation of the ACE algorithm for
 // byte sequences.
 //
-// The tool is intended for experimenting and exploring, not for production.
-// Its performance has not been optimized and the file/wire format is
-// primitive. No Hufmman/arithmetic encoding, no content modeling etc.
+// # Overview
+//
+// - The tool is intended for experimenting and exploring, not for production.
+// - Its performance has not been optimized.
+// - The file format is inefficient. No Huffman/arithmetic coding, no content
+//   modeling etc.
 //
 // # Security considerations
 //
-// It is easy to create an ACE-bomb effectively equal to the [Zip bomb].
+// It is easy to create an ACE-bomb using the same principle as in the [Zip bomb].
 //
 // # Installation
 //
@@ -31,7 +34,7 @@
 //   - Otherwise path1 is compressed into a file with the .ace suffix added.
 //
 // If the command is invoked with two paths then
-//   - If path1 has suffix .ace then it is decmpressed into path2.
+//   - If path1 has suffix .ace then it is decompressed into path2.
 //   - If path2 has sufix .ace then path1 is compressed into path2.
 //
 // # Examples
@@ -71,6 +74,52 @@
 //	    all_test.go:109: zero5          : bytes in=      100,000 bytes out=           42 k= 0.04% te=     5.172695ms td=     1.972528ms
 //	    all_test.go:109: zero6          : bytes in=    1,000,000 bytes out=           50 k= 0.01% te=    49.813767ms td=     19.51589ms
 //	--- PASS: TestRoundTrip (420.77s)
+//
+// # File size vs Compression
+//
+//	50 % +-------------------------------------------------------------------------------------------------------------------------------------------+
+//	     |                   ** + ****                  +                      +                      +                       +                      |
+//	     |                ***   :     ***               :                      :                      :                       :          ace ******* |
+//	     |              **      :        ***            :                      :                      :                       :         gzip ####### |
+//	     |           ***        :           ****        :                      :                      :                       :       brotli $$$$$$$ |
+//	     |        ***           :               ***     :                      :                      :                       :                      |
+//	     |      **              :                  **** :                      :                      :                       :                      |
+//	45 % |-+.***................:......................***.....................:......................:.......................:....................+-|
+//	     | **                   :                       : ****                 :                      :                       :                      |
+//	     |*                     :                       :     ****             :                      :                       :                      |
+//	     |                      :                       :         ****         :                      :                       :                      |
+//	     |                      :                       :             ****     :                      :                       :                      |
+//	     |                      :                       :                 **** :                      :                       :                      |
+//	     |                      :                       :                     *****                   :                       :                      |
+//	40 % |-+....................:.......................:......................:...********...........:.......................:....................+-|
+//	     |                      :                       :                      :           ********   :                       :                      |
+//	     |                      :                       :                      :                   ******                     :                      |
+//	     |                    ########                  :                      :                      :  ******               :                      |
+//	     |              ######  :     ############      :                      :                 ###############################                     |
+//	     |        ######        :                 ##################           :     ############     :              ******   : ####                 |
+//	35 % |-+######..............:.......................:...........#################.................:....................*****....####...........+-|
+//	     |##                    :                       :                      :                      :                       : **      ####         |
+//	     |                      :                       :                      :                      :                       :   ***       ####     |
+//	     |                      :                       :                      :                      :                       :      **         #### |
+//	     |                      :                       :                      :                      :                       :        ***          #|
+//	     |                      :                       :                      :                      :                       :           ***        |
+//	     |                      :                       :                      :                      :                       :              **      |
+//	30 % |-+....................:.......................:......................:......................:.......................:................***.+-|
+//	     |$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$                 :                      :                       :                   ** |
+//	     |                      :                       :     $$$$$$$$$$$$     :                      :                       :                     *|
+//	     |                      :                       :                 $$$$$$$$$$$$$$$$$           :                       :                      |
+//	     |                      :                       :                      :           $$$$$$$$$$$$$$$$$                  :                      |
+//	     |                      :                       :                      :                      :     $$$$$$$$$$$$      :                      |
+//	     |                      :                       :                      :                      :                 $$$$$$$$$                    |
+//	25 % |-+....................:.......................:......................:......................:.......................:..$$$$..............+-|
+//	     |                      :                       :                      :                      :                       :      $$$$$           |
+//	     |                      :                       :                      :                      :                       :           $$$$$      |
+//	     |                      :                       :                      :                      :                       :                $$$$  |
+//	     |                      :                       :                      :                      :                       :                    $$|
+//	     |                      :                       :                      :                      :                       :                      |
+//	     |                      +                       +                      +                      +                       +                      |
+//	20 % +-------------------------------------------------------------------------------------------------------------------------------------------+
+//	  enwik3                 enwik4                  enwik5                 enwik6                 enwik7                  enwik8                 enwik9
 //
 // [Zip bomb]: https://en.wikipedia.org/wiki/Zip_bomb
 package main // import "modernc.org/ace/ace"

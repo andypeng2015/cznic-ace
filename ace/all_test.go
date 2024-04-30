@@ -15,6 +15,11 @@ import (
 	"time"
 
 	"github.com/dustin/go-humanize"
+	"modernc.org/plot"
+)
+
+var (
+	oGraph = flag.Bool("graph", false, "generate docs graph")
 )
 
 func TestMain(m *testing.M) {
@@ -127,4 +132,33 @@ func TestRoundTrip(t *testing.T) {
 		}()
 
 	}
+}
+
+func TestGraph(t *testing.T) {
+	if !*oGraph {
+		t.Skip("enable with -graph")
+	}
+
+	const src = `
+set term dumb size 150,45
+set format y "%g %%"
+set grid
+$data << EOD
+	x src    ace  gzip brotli
+        3 enwik3 43.2 34.3 29.5
+	4 enwik4 49.8 37.3 29.4
+	5 enwik5 44.7 36.1 29.4
+	6 enwik6 40.7 35.6 28.1
+	7 enwik7 38.6 36.9 27.0
+	8 enwik8 35.5 36.5 25.7
+	9 enwik9 29.1 32.4 22.3
+EOD
+plot for [i=3:5] $data using 1:i:xticlabels(2) title columnhead with lines
+`
+	out, err := plot.Script([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	fmt.Printf("%s\n", out)
 }

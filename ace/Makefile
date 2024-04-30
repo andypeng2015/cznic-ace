@@ -2,7 +2,7 @@
 # Use of the source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
 
-.PHONY:	clean edit editor test report
+.PHONY:	clean edit editor test graph
 
 clean:
 	rm -f log-* cpu.test mem.test *.out
@@ -22,5 +22,5 @@ editor:
 test:
 	go test -v -timeout 24h 2>&1 | tee log-test
 
-report:
-	go test -v -timeout 24h -run TestReport -report 2>&1 | tee log-report
+graph:
+	go test -v -timeout 24h -run TestGraph -graph 2>&1 | tee log-report
