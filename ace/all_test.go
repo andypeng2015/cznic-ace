@@ -69,6 +69,9 @@ func TestRoundTrip(t *testing.T) {
 		"enwik4",
 		"enwik5",
 		"enwik6",
+		"enwik7",
+		"enwik8",
+		"enwik9",
 		"gettysburg",
 		"gettysburgx10",
 		"gettysburgx100",
@@ -79,6 +82,10 @@ func TestRoundTrip(t *testing.T) {
 	} {
 		func() {
 			ifn := filepath.Join("..", "testdata", v)
+			if _, err := os.Stat(ifn); err != nil {
+				return
+			}
+
 			enc := filepath.Join(temp, v+".ace")
 			t0 := time.Now()
 			in, out, err := encode(ifn, enc)
@@ -100,7 +107,7 @@ func TestRoundTrip(t *testing.T) {
 
 			td := time.Since(t0)
 			t.Logf(
-				"%-15s: bytes in=%9v bytes out=%7v k=%5.2f%% te=%15v td=%15v",
+				"%-15s: bytes in=%13v bytes out=%13v k=%5.2f%% te=%15v td=%15v",
 				v, h(in), h(out), float64(out)/float64(in)*100, te, td,
 			)
 

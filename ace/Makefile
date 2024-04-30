@@ -2,13 +2,7 @@
 # Use of the source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
 
-.PHONY:	clean edit editor test benchmark benchstat
-
-benchmark:
-	go test -run @ -bench . 2>&1 | tee log-benchmark
-
-benchstat:
-	go test -run @ -bench=. -count=10 2>&1 | tee log-benchstat
+.PHONY:	clean edit editor test report
 
 clean:
 	rm -f log-* cpu.test mem.test *.out
@@ -27,3 +21,6 @@ editor:
 
 test:
 	go test -v -timeout 24h 2>&1 | tee log-test
+
+report:
+	go test -v -timeout 24h -run TestReport -report 2>&1 | tee log-report

@@ -2,6 +2,57 @@
 // Use of the source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+// Command ace demonstrates a concrete implementation of the ACE algorithm for
+// byte sequences.
+//
+// The tool is intended for experimenting and exploring, not for production.
+// Its performance has not been optimized and the file/wire format is
+// primitive. No Hufmman/arithmetic encoding, no content modeling etc.
+//
+// # Security considerations
+//
+// It is easy to create an ACE-bomb effectively equal to the [Zip bomb].
+//
+// # Installation
+//
+//	$ go install modernc.org/ace/ace@latest
+//
+// # Usage
+//
+//	ace [-flags] path1 [path2]
+//
+// The flags are
+//
+//	-w
+//		Enables overwriting the output file. (default false)
+//
+// If the command is invoked with one path then
+//   - If path1 has suffix .ace the file is decompressed into a file without the suffix.
+//   - Otherwise path1 is compressed into a file with the .ace suffix added.
+//
+// If the command is invoked with two paths then
+//   - If path1 has suffix .ace then it is decmpressed into path2.
+//   - If path2 has sufix .ace then path1 is compressed into path2.
+//
+// # Examples
+//
+// Compress foo into foo.ace
+//
+//	$ ace foo
+//
+// Decompress foo.ace into foo
+//
+//	$ ace foo.ace
+//
+// Compress foo into bar.ace
+//
+//	$ ace foo bar.ace
+//
+// Decompress bar.ace into foo
+//
+//	$ ace bar.ace foo
+//
+// [Zip bomb]: https://en.wikipedia.org/wiki/Zip_bomb
 package main // import "modernc.org/ace/ace"
 
 import (
