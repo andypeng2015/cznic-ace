@@ -155,8 +155,6 @@ type Decoder struct {
 // argument must be the same one used to encode the sequence. See NewEncoder
 // for more details.
 //
-// The 'firstMeta' argument must be the same value used to encode the sequence.
-//
 // The 'write' function is called to add symbols to the decoded sequence.
 func NewDecoder(firstMeta Symbol, write func(Symbol)) (*Decoder, error) {
 	return &Decoder{
