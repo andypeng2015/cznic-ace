@@ -1,7 +1,3 @@
-// Copyright 2024 Jan Mercl. All rights reserved.
-// Use of the source code is governed by a BSD-style
-// license that can be found in the LICENSE file.
-
 package ace // import "modernc.org/ace"
 
 import (
@@ -13,17 +9,13 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"strconv"
 	"testing"
 	"time"
 
 	"github.com/dustin/go-humanize"
 )
 
-const (
-	window    = 32
-	firstMeta = 256
-)
+const firstMeta = 256
 
 func TestMain(m *testing.M) {
 	flag.Parse()
@@ -35,17 +27,18 @@ type reader struct {
 	cnt int
 }
 
-func (r *reader) read() (Symbol, error) {
+func (r *reader) read() (uint32, error) {
 	b, err := r.ReadByte()
 	if err == nil {
 		r.cnt++
 	}
-	return Symbol(b), err
+	return uint32(b), err
 }
 
-func TestMemory0(t *testing.T) {
+func Test(t *testing.T) {
 	for _, v := range []string{
 		"abcabdabcabd",
+		"bbpe",
 		"enwik3",
 		"enwik4",
 		"enwik5",
@@ -66,7 +59,7 @@ func TestMemory0(t *testing.T) {
 
 		r := &reader{Reader: bufio.NewReader(f)}
 		t0 := time.Now()
-		encoded := testEncode(t, window, firstMeta, r)
+		encoded := testEncode(t, firstMeta, r)
 		te := time.Since(t0)
 		f.Close()
 		var maxUsed uint32
@@ -93,18 +86,6 @@ func TestMemory0(t *testing.T) {
 	}
 }
 
-func (s Symbol) String() string {
-	if s < firstMeta {
-		return strconv.QuoteRuneToASCII(rune(s))
-	}
-
-	return fmt.Sprintf("(%d)", s-firstMeta)
-}
-
-func (p pair) String() string {
-	return fmt.Sprintf("{%s %s}", p.a, p.b)
-}
-
 func h(v interface{}) string {
 	switch x := v.(type) {
 	case int:
@@ -124,15 +105,30 @@ func h(v interface{}) string {
 }
 
 type symbolReader interface {
-	read() (Symbol, error)
+	read() (uint32, error)
 }
 
-func testEncode(t testing.TB, window int, firstMeta Symbol, in symbolReader) (r []Symbol) {
-	e, err := NewEncoder(window, firstMeta, func(s Symbol) { r = append(r, s) })
+func testEncode(t testing.TB, firstMeta uint32, in symbolReader) (r []uint32) {
+	e, err := NewEncoder(firstMeta, func(s uint32) { r = append(r, s) })
 	if err != nil {
 		t.Fatal(err)
 	}
 
+	// Sliding "left" window is not a good idea:
+
+	// e.leftWin = 1<<21
+	// === RUN   TestMemory0
+	//     all_test.go:82: enwik7         : syms in=10,000,000 syms out=1,570,333 k=15.70% te=   3.066465102s td=   276.042471ms
+	// --- PASS: TestMemory0 (3.35s)
+	// PASS
+	// ok  	modernc.org/ace	3.351s
+
+	// e.leftWin = 1<<20
+	// === RUN   TestMemory0
+	//     all_test.go:82: enwik7         : syms in=10,000,000 syms out=4,081,212 k=40.81% te=   5.026103973s td=   153.038314ms
+	// --- PASS: TestMemory0 (5.18s)
+	// PASS
+	// ok  	modernc.org/ace	5.187s
 	for {
 		s, err := in.read()
 		if err != nil {
@@ -149,8 +145,8 @@ func testEncode(t testing.TB, window int, firstMeta Symbol, in symbolReader) (r 
 	return r
 }
 
-func testDecode(t testing.TB, firstMeta Symbol, in []Symbol) (r []byte) {
-	d, err := NewDecoder(firstMeta, func(s Symbol) { r = append(r, byte(s)) })
+func testDecode(t testing.TB, firstMeta uint32, in []uint32) (r []byte) {
+	d, err := NewDecoder(firstMeta, func(s uint32) { r = append(r, byte(s)) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +176,30 @@ func BenchmarkEncodeEnwik6(b *testing.B) {
 		}
 
 		r.Reader.Reset(f)
-		testEncode(b, window, firstMeta, r)
+		testEncode(b, firstMeta, r)
+	}
+}
+
+func BenchmarkEncodeZero6(b *testing.B) {
+	in := filepath.Join("testdata", "zero6")
+	f, err := os.Open(in)
+	if err != nil {
+		b.Fatalf("%v: %v", in, err)
+	}
+
+	defer f.Close()
+
+	r := &reader{Reader: bufio.NewReader(f)}
+	b.ReportAllocs()
+	b.ResetTimer()
+	b.SetBytes(1e6)
+	for i := 0; i < b.N; i++ {
+		if _, err := f.Seek(0, io.SeekStart); err != nil {
+			b.Fatal(err)
+		}
+
+		r.Reader.Reset(f)
+		testEncode(b, firstMeta, r)
 	}
 }
 
@@ -193,7 +212,26 @@ func BenchmarkDecodeEnwik6(b *testing.B) {
 
 	defer f.Close()
 
-	enc := testEncode(b, window, firstMeta, &reader{Reader: bufio.NewReader(f)})
+	enc := testEncode(b, firstMeta, &reader{Reader: bufio.NewReader(f)})
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	b.SetBytes(1e6)
+	for i := 0; i < b.N; i++ {
+		testDecode(b, firstMeta, enc)
+	}
+}
+
+func BenchmarkDecodeZero6(b *testing.B) {
+	in := filepath.Join("testdata", "zero6")
+	f, err := os.Open(in)
+	if err != nil {
+		b.Fatalf("%v: %v", in, err)
+	}
+
+	defer f.Close()
+
+	enc := testEncode(b, firstMeta, &reader{Reader: bufio.NewReader(f)})
 
 	b.ReportAllocs()
 	b.ResetTimer()
