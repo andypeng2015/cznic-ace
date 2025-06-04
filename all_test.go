@@ -4,15 +4,11 @@ import (
 	"bufio"
 	"bytes"
 	"flag"
-	"fmt"
 	"io"
-	"math"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/dustin/go-humanize"
 )
 
 const firstMeta = 256
@@ -71,7 +67,7 @@ func Test(t *testing.T) {
 		td := time.Since(t0)
 		t.Logf(
 			"%-15s: syms in=%9v syms out=%7v k=%5.2f%% te=%15v td=%15v",
-			v, h(r.cnt), h(len(encoded)), float64(len(encoded))/float64(r.cnt)*100, te, td,
+			v, r.cnt, len(encoded), float64(len(encoded))/float64(r.cnt)*100, te, td,
 		)
 		b, err := os.ReadFile(in)
 		if err != nil {
@@ -79,29 +75,11 @@ func Test(t *testing.T) {
 		}
 
 		if !bytes.Equal(b, decoded) {
-			t.Errorf("%v: len decoded=%v corrupted", in, h(len(decoded)))
+			t.Errorf("%v: len decoded=%v corrupted", in, len(decoded))
 			continue
 		}
 
 	}
-}
-
-func h(v interface{}) string {
-	switch x := v.(type) {
-	case int:
-		return humanize.Comma(int64(x))
-	case int32:
-		return humanize.Comma(int64(x))
-	case int64:
-		return humanize.Comma(x)
-	case uint32:
-		return humanize.Comma(int64(x))
-	case uint64:
-		if x <= math.MaxInt64 {
-			return humanize.Comma(int64(x))
-		}
-	}
-	return fmt.Sprint(v)
 }
 
 type symbolReader interface {
@@ -114,21 +92,6 @@ func testEncode(t testing.TB, firstMeta uint32, in symbolReader) (r []uint32) {
 		t.Fatal(err)
 	}
 
-	// Sliding "left" window is not a good idea:
-
-	// e.leftWin = 1<<21
-	// === RUN   TestMemory0
-	//     all_test.go:82: enwik7         : syms in=10,000,000 syms out=1,570,333 k=15.70% te=   3.066465102s td=   276.042471ms
-	// --- PASS: TestMemory0 (3.35s)
-	// PASS
-	// ok  	modernc.org/ace	3.351s
-
-	// e.leftWin = 1<<20
-	// === RUN   TestMemory0
-	//     all_test.go:82: enwik7         : syms in=10,000,000 syms out=4,081,212 k=40.81% te=   5.026103973s td=   153.038314ms
-	// --- PASS: TestMemory0 (5.18s)
-	// PASS
-	// ok  	modernc.org/ace	5.187s
 	for {
 		s, err := in.read()
 		if err != nil {

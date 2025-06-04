@@ -14,7 +14,7 @@ clean:
 
 edit:
 	@touch log
-	@if [ -f "Session.vim" ]; then gvim -S & else gvim -p Makefile go.mod all_test.go ace.go & fi
+	@if [ -f "Session.vim" ]; then gvim -S & else gvim -p Makefile go.mod builder.json all_test.go ace.go & fi
 
 editor:
 	gofmt -l -s -w *.go

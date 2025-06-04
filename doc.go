@@ -1,19 +1,18 @@
 // Package ace provides an Abstract Compression Engine for lossless entropy
 // coding/decoding.
 //
-//   - No fixed dictionary, the encoder learns from its input.
-//   - No dictionary to save or transport, the output is self-describing except
-//     for the 'firstMeta' value.
+//   - No fixed dictionary. Encoder learns from its input.
+//   - No dictionary to save or transport. Output is self-describing except
+//     for 'firstMeta'.
 //   - Similar to [Re-Pair] and [recursive BPE].
-//   - No wire/transport format, hence the "abstract" part of the name.
+//   - Less than 80 SLOC. Zero dependencies outside stdlib. CGo-free.
+//   - No wire/transport format, hence "Abstract".
 //
-// The engine is not practical for very long input sequences/huge files as both
-// encoding and decoding consumes several bytes of memory for every sequence
-// symbol.
+// ACE is not practical for large inputs. Both encoder and decoder consume
+// several bytes of memory per symbol.
 //
-// Symbols are uint32. The length of the output sequence is limited to 2^32
-// symbols. Many machines will run out of memory long before handling output
-// sequences of such length.
+// Maximum output sequence is 2^32 symbols. Many machines will run out of
+// memory long before handling sequences of such length.
 //
 // It is usually possible to encode and later decode a 10^9 symbol sequence on
 // a machine with 16 GB RAM.
@@ -46,7 +45,7 @@
 //   - gettysburg is by [A. Lincoln].
 //   - gettysburgxN is N copies of gettysburg concatenated.
 //   - zeroN is 10^N zero bytes.
-//   - 'k' = (number of output symbols) / (number of input symbols). Smaller 'k' is better.
+//   - k = (number of output symbols) / (number of input symbols). Smaller 'k' is better.
 //
 // # Performance
 //

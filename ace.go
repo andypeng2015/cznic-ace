@@ -33,7 +33,7 @@ func (e *Encoder) Encode(s uint32) {
 	e.window = append(e.window, s)
 }
 
-// Flush flushes the output sequence. Must be called before using the output.
+// Flush flushes the output. Must be called before completing.
 func (e *Encoder) Flush() {
 	for len(e.window) != 0 {
 		e.reduce()
@@ -71,8 +71,8 @@ type Decoder struct {
 	write     func(uint32)
 }
 
-// NewDecoder returns a newly created Decoder. 'firstMeta' is the value used to
-// encode the sequence. 'write' is called to output symbols.
+// NewDecoder returns a newly created Decoder. 'firstMeta' is the value used
+// for encodind. 'write' is called to output symbols.
 func NewDecoder(firstMeta uint32, write func(uint32)) (*Decoder, error) {
 	return &Decoder{
 		firstMeta: firstMeta,
