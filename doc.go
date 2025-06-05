@@ -5,7 +5,7 @@
 //   - No dictionary to save or transport. Output is self-describing except
 //     for 'firstMeta'.
 //   - Similar to [Re-Pair] and [recursive BPE].
-//   - Less than 80 SLOC. Zero dependencies outside stdlib. CGo-free.
+//   - 79 SLOC. Zero dependencies outside stdlib. CGo-free.
 //   - No wire/transport format, hence "Abstract".
 //
 // ACE is not practical for large inputs. Both encoder and decoder consume
@@ -19,49 +19,50 @@
 //
 // # Compression ratios
 //
-//	me@3900x:~/src/modernc.org/ace$ make test
-//	=== RUN   TestMemory0
-//	    all_test.go:79: abcabdabcabd   : syms in=       12 syms out=      8 k=66.67% te=         8.62µs td=         1.37µs
-//	    all_test.go:79: enwik3         : syms in=    1,000 syms out=    370 k=37.00% te=       332.58µs td=        11.94µs
-//	    all_test.go:79: enwik4         : syms in=   10,000 syms out=  3,552 k=35.52% te=     2.933338ms td=       109.45µs
-//	    all_test.go:79: enwik5         : syms in=  100,000 syms out= 25,913 k=25.91% te=    22.427729ms td=     1.467629ms
-//	    all_test.go:79: enwik6         : syms in=1,000,000 syms out=195,100 k=19.51% te=    246.72995ms td=    10.718449ms
-//	    all_test.go:79: gettysburg     : syms in=    1,463 syms out=    737 k=50.38% te=       530.71µs td=        14.45µs
-//	    all_test.go:79: gettysburgx10  : syms in=   14,630 syms out=  1,497 k=10.23% te=     1.734398ms td=       116.87µs
-//	    all_test.go:79: gettysburgx100 : syms in=  146,300 syms out=  1,510 k= 1.03% te=     8.984032ms td=      921.319µs
-//	    all_test.go:79: zero3          : syms in=    1,000 syms out=     22 k= 2.20% te=        51.54µs td=         6.49µs
-//	    all_test.go:79: zero4          : syms in=   10,000 syms out=     29 k= 0.29% te=       486.01µs td=       55.889µs
-//	    all_test.go:79: zero5          : syms in=  100,000 syms out=     36 k= 0.04% te=     4.719957ms td=       526.45µs
-//	    all_test.go:79: zero6          : syms in=1,000,000 syms out=     43 k= 0.00% te=    47.401958ms td=     9.755601ms
-//	--- PASS: TestMemory0 (0.36s)
+//	=== RUN   Test
+//	    all_test.go:68: abcabdabcabd   : syms in=       12 syms out=      8 k=66.67% te=       150.03µs td=          1.2µs
+//	    all_test.go:68: bbpe           : syms in=     1521 syms out=    787 k=51.74% te=       596.18µs td=        12.22µs
+//	    all_test.go:68: enwik3         : syms in=     1000 syms out=    370 k=37.00% te=       450.82µs td=        13.45µs
+//	    all_test.go:68: enwik4         : syms in=    10000 syms out=   3552 k=35.52% te=     3.202368ms td=        87.96µs
+//	    all_test.go:68: enwik5         : syms in=   100000 syms out=  25913 k=25.91% te=    26.519369ms td=     1.353479ms
+//	    all_test.go:68: enwik6         : syms in=  1000000 syms out= 195100 k=19.51% te=   258.766563ms td=    14.052454ms
+//	    all_test.go:68: gettysburg     : syms in=     1463 syms out=    737 k=50.38% te=       651.45µs td=        13.79µs
+//	    all_test.go:68: gettysburgx10  : syms in=    14630 syms out=   1497 k=10.23% te=     2.052279ms td=       139.17µs
+//	    all_test.go:68: gettysburgx100 : syms in=   146300 syms out=   1510 k= 1.03% te=    10.405846ms td=     1.069079ms
+//	    all_test.go:68: zero3          : syms in=     1000 syms out=     22 k= 2.20% te=        84.93µs td=         6.81µs
+//	    all_test.go:68: zero4          : syms in=    10000 syms out=     29 k= 0.29% te=       603.43µs td=        65.84µs
+//	    all_test.go:68: zero5          : syms in=   100000 syms out=     36 k= 0.04% te=     5.077928ms td=       684.19µs
+//	    all_test.go:68: zero6          : syms in=  1000000 syms out=     43 k= 0.00% te=    49.980859ms td=     7.459657ms
+//	--- PASS: Test (0.39s)
 //	PASS
-//	ok      modernc.org/ace 0.364s
-//	me@3900x:~/src/modernc.org/ace$
+//	ok  	modernc.org/ace	0.389s
 //
 // Notes:
 //
 //   - abcabdabcabd content is "abcabdabcabd".
+//   - bbpe is from [What is BBPE -- Tokenizer behind LLMs].
 //   - enwikN is the first 10^N bytes from [enwik9].
 //   - gettysburg is by [A. Lincoln].
 //   - gettysburgxN is N copies of gettysburg concatenated.
 //   - zeroN is 10^N zero bytes.
 //   - k = (number of output symbols) / (number of input symbols). Smaller 'k' is better.
+//   - te = time to encode
+//   - td = time to decode
 //
 // # Performance
 //
-//	me@3900x:~/src/modernc.org/ace$ make benchmark
 //	goos: linux
 //	goarch: amd64
 //	pkg: modernc.org/ace
 //	cpu: AMD Ryzen 9 3900X 12-Core Processor
-//	BenchmarkEncodeEnwik6-24               6     255495376 ns/op       3.91 MB/s    13102778 B/op       7572 allocs/op
-//	BenchmarkDecodeEnwik6-24             100      19666232 ns/op      50.85 MB/s     9355974 B/op         64 allocs/op
-//	PASS
-//	ok      modernc.org/ace 4.264s
-//	me@3900x:~/src/modernc.org/ace$
+//	BenchmarkEncodeEnwik6-24    	       4	 272302896 ns/op	   3.67 MB/s	11082472 B/op	    1078 allocs/op
+//	BenchmarkEncodeZero6-24     	      22	  50528853 ns/op	  19.79 MB/s	    2456 B/op	      18 allocs/op
+//	BenchmarkDecodeEnwik6-24    	      90	  19135398 ns/op	  52.26 MB/s	 9356057 B/op	      64 allocs/op
+//	BenchmarkDecodeZero6-24     	     100	  10196645 ns/op	  98.07 MB/s	 5242147 B/op	      41 allocs/op
 //
+// [A. Lincoln]: https://en.wikipedia.org/wiki/Gettysburg_Address#Text
 // [Re-Pair]: https://en.wikipedia.org/wiki/Re-Pair
 // [enwik9]: http://prize.hutter1.net/
 // [recursive BPE]: https://en.wikipedia.org/wiki/Byte-pair_encoding
-// [A. Lincoln]: https://en.wikipedia.org/wiki/Gettysburg_Address#Text
+// [What is BBPE -- Tokenizer behind LLMs]: https://www.kaggle.com/code/binfeng2021/what-is-bbpe-tokenizer-behind-llms?scriptVersionId=174016335&cellId=39
 package ace // import "modernc.org/ace"
