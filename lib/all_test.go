@@ -190,3 +190,33 @@ func testEncode(t testing.TB, in []byte) (r []byte) {
 // 		testDecode(b, firstMeta, enc)
 // 	}
 // }
+
+func encode(n, M uint32) string {
+	if n >= M {
+		panic(todo("", n, M))
+	}
+
+	switch {
+	case M == 0:
+		panic(todo(""))
+	case M == 1:
+		return ""
+	default:
+		cutoff := M / 2 // cutoff >= 1
+		switch {
+		case n < cutoff:
+			return "0" + encode(n, cutoff)
+		default:
+			return "1" + encode(n-cutoff, M-cutoff)
+		}
+	}
+}
+
+func TestEncode(t *testing.T) {
+	for M := uint32(1); M <= 256; M++ {
+		trc("")
+		for n := uint32(0); n < M; n++ {
+			trc("encode(n=%#08b, M=%2d)=%q", n, M, encode(n, M))
+		}
+	}
+}
