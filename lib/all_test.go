@@ -234,12 +234,82 @@ func decode0(s string, M uint32) (r uint32) {
 	}
 }
 
+//	=== RUN   TestEncode0
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 1)=""
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 2)="0"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 2)="1"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 3)="0"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 3)="10"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M= 3)="11"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 4)="00"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 4)="01"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M= 4)="10"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000011, M= 4)="11"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 5)="00"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 5)="01"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M= 5)="10"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000011, M= 5)="110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000100, M= 5)="111"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 6)="00"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 6)="010"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M= 6)="011"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000011, M= 6)="10"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000100, M= 6)="110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000101, M= 6)="111"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 7)="00"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 7)="010"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M= 7)="011"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000011, M= 7)="100"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000100, M= 7)="101"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000101, M= 7)="110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000110, M= 7)="111"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 8)="000"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 8)="001"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M= 8)="010"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000011, M= 8)="011"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000100, M= 8)="100"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000101, M= 8)="101"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000110, M= 8)="110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000111, M= 8)="111"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M= 9)="000"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M= 9)="001"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M= 9)="010"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000011, M= 9)="011"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000100, M= 9)="100"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000101, M= 9)="101"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000110, M= 9)="110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000111, M= 9)="1110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00001000, M= 9)="1111"
+//	all_test.go:239:TestEncode0: TRC
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000000, M=10)="000"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000001, M=10)="001"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000010, M=10)="010"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000011, M=10)="0110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000100, M=10)="0111"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000101, M=10)="100"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000110, M=10)="101"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00000111, M=10)="110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00001000, M=10)="1110"
+//	all_test.go:242:TestEncode0: TRC encode(n=0b00001001, M=10)="1111"
+//	...
+//	all_test.go:306:TestEncode0: TRC
+//	all_test.go:309:TestEncode0: TRC encode(n=0b00000000, M=256)="00000000"
+
 func TestEncode0(t *testing.T) {
 	for M := uint32(1); M <= 256; M++ {
-		//trc("")
+		trc("")
 		for n := uint32(0); n < M; n++ {
 			enc := encode0(n, M)
-			//trc("encode(n=%#08b, M=%2d)=%q", n, M, enc)
+			trc("encode(n=%#08b, M=%2d)=%q", n, M, enc)
 			dec := decode0(enc, M)
 			if dec != n {
 				t.Fatalf("n=%v M=%v enc=%q dev=%v", n, M, enc, dec)
@@ -259,9 +329,8 @@ func encode1(n, M uint32) string {
 	case M == 1:
 		return ""
 	default:
-		// cutoff := M / 2 // cutoff >= 1
-		mbits := bits.Len32(M-1)
-		cutoff := uint32(1)<<(mbits/2)
+		mbits := bits.Len32(M - 1)
+		cutoff := uint32(1) << (mbits / 2)
 		switch {
 		case n < cutoff:
 			return "0" + encode1(n, cutoff)
@@ -282,9 +351,8 @@ func decode1(s string, M uint32) (r uint32) {
 
 		return 0
 	default:
-		// cutoff := M / 2 // cutoff >= 1
-		mbits := bits.Len32(M-1)
-		cutoff := uint32(1)<<(mbits/2)
+		mbits := bits.Len32(M - 1)
+		cutoff := uint32(1) << (mbits / 2)
 		switch {
 		case s[0] == '0':
 			return decode1(s[1:], cutoff)
@@ -294,12 +362,86 @@ func decode1(s string, M uint32) (r uint32) {
 	}
 }
 
+//	=== RUN   TestEncode1
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 1)=""
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 2)="0"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 2)="1"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 3)="00"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 3)="01"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M= 3)="1"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 4)="00"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 4)="01"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M= 4)="10"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000011, M= 4)="11"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 5)="00"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 5)="01"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M= 5)="100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000011, M= 5)="101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000100, M= 5)="11"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 6)="00"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 6)="01"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M= 6)="100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000011, M= 6)="101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000100, M= 6)="110"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000101, M= 6)="111"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 7)="00"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 7)="01"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M= 7)="100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000011, M= 7)="101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000100, M= 7)="1100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000101, M= 7)="1101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000110, M= 7)="111"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 8)="00"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 8)="01"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M= 8)="100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000011, M= 8)="101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000100, M= 8)="1100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000101, M= 8)="1101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000110, M= 8)="1110"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000111, M= 8)="1111"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M= 9)="000"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M= 9)="001"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M= 9)="010"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000011, M= 9)="011"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000100, M= 9)="100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000101, M= 9)="101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000110, M= 9)="1100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000111, M= 9)="1101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00001000, M= 9)="111"
+//	all_test.go:366:TestEncode1: TRC
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000000, M=10)="000"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000001, M=10)="001"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000010, M=10)="010"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000011, M=10)="011"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000100, M=10)="100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000101, M=10)="101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000110, M=10)="1100"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00000111, M=10)="1101"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00001000, M=10)="1110"
+//	all_test.go:369:TestEncode1: TRC encode(n=0b00001001, M=10)="1111"
+//	...
+//	all_test.go:433:TestEncode1: TRC
+//	all_test.go:436:TestEncode1: TRC encode(n=0b00000000, M=256)="0000"
+//	all_test.go:436:TestEncode1: TRC encode(n=0b00000001, M=256)="0001"
+//	all_test.go:436:TestEncode1: TRC encode(n=0b00000010, M=256)="0010"
+//	all_test.go:436:TestEncode1: TRC encode(n=0b00000011, M=256)="0011"
+//	all_test.go:436:TestEncode1: TRC encode(n=0b00000100, M=256)="01000"
+
 func TestEncode1(t *testing.T) {
 	for M := uint32(1); M <= 256; M++ {
-		//trc("")
+		trc("")
 		for n := uint32(0); n < M; n++ {
 			enc := encode1(n, M)
-			//trc("encode(n=%#08b, M=%2d)=%q", n, M, enc)
+			trc("encode(n=%#08b, M=%2d)=%q", n, M, enc)
 			dec := decode1(enc, M)
 			if dec != n {
 				t.Fatalf("n=%v M=%v enc=%q dev=%v", n, M, enc, dec)
