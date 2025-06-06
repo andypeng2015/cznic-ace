@@ -20,6 +20,7 @@ func TestMain(m *testing.M) {
 func Test(t *testing.T) {
 	for _, v := range []string{
 		"abcabdabcabd",
+		"example_goabi0.ssa",
 		"bbpe",
 		"enwik3",
 		"enwik4",
