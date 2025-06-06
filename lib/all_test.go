@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"flag"
 	// "io"
+	"math/bits"
 	"os"
 	"path/filepath"
 	"testing"
@@ -191,7 +192,7 @@ func testEncode(t testing.TB, in []byte) (r []byte) {
 // 	}
 // }
 
-func encode(n, M uint32) string {
+func encode0(n, M uint32) string {
 	if n >= M {
 		panic(todo("", n, M))
 	}
@@ -205,18 +206,104 @@ func encode(n, M uint32) string {
 		cutoff := M / 2 // cutoff >= 1
 		switch {
 		case n < cutoff:
-			return "0" + encode(n, cutoff)
+			return "0" + encode0(n, cutoff)
 		default:
-			return "1" + encode(n-cutoff, M-cutoff)
+			return "1" + encode0(n-cutoff, M-cutoff)
 		}
 	}
 }
 
-func TestEncode(t *testing.T) {
+func decode0(s string, M uint32) (r uint32) {
+	switch {
+	case M == 0:
+		panic(todo(""))
+	case M == 1:
+		if s != "" {
+			panic(todo(""))
+		}
+
+		return 0
+	default:
+		cutoff := M / 2 // cutoff >= 1
+		switch {
+		case s[0] == '0':
+			return decode0(s[1:], cutoff)
+		default:
+			return cutoff + decode0(s[1:], M-cutoff)
+		}
+	}
+}
+
+func TestEncode0(t *testing.T) {
 	for M := uint32(1); M <= 256; M++ {
-		trc("")
+		//trc("")
 		for n := uint32(0); n < M; n++ {
-			trc("encode(n=%#08b, M=%2d)=%q", n, M, encode(n, M))
+			enc := encode0(n, M)
+			//trc("encode(n=%#08b, M=%2d)=%q", n, M, enc)
+			dec := decode0(enc, M)
+			if dec != n {
+				t.Fatalf("n=%v M=%v enc=%q dev=%v", n, M, enc, dec)
+			}
+		}
+	}
+}
+
+func encode1(n, M uint32) string {
+	if n >= M {
+		panic(todo("", n, M))
+	}
+
+	switch {
+	case M == 0:
+		panic(todo(""))
+	case M == 1:
+		return ""
+	default:
+		// cutoff := M / 2 // cutoff >= 1
+		mbits := bits.Len32(M-1)
+		cutoff := uint32(1)<<(mbits/2)
+		switch {
+		case n < cutoff:
+			return "0" + encode1(n, cutoff)
+		default:
+			return "1" + encode1(n-cutoff, M-cutoff)
+		}
+	}
+}
+
+func decode1(s string, M uint32) (r uint32) {
+	switch {
+	case M == 0:
+		panic(todo(""))
+	case M == 1:
+		if s != "" {
+			panic(todo(""))
+		}
+
+		return 0
+	default:
+		// cutoff := M / 2 // cutoff >= 1
+		mbits := bits.Len32(M-1)
+		cutoff := uint32(1)<<(mbits/2)
+		switch {
+		case s[0] == '0':
+			return decode1(s[1:], cutoff)
+		default:
+			return cutoff + decode1(s[1:], M-cutoff)
+		}
+	}
+}
+
+func TestEncode1(t *testing.T) {
+	for M := uint32(1); M <= 256; M++ {
+		//trc("")
+		for n := uint32(0); n < M; n++ {
+			enc := encode1(n, M)
+			//trc("encode(n=%#08b, M=%2d)=%q", n, M, enc)
+			dec := decode1(enc, M)
+			if dec != n {
+				t.Fatalf("n=%v M=%v enc=%q dev=%v", n, M, enc, dec)
+			}
 		}
 	}
 }
