@@ -5,7 +5,7 @@
 //   - No dictionary to save or transport. Output is self-describing except
 //     for 'firstMeta'.
 //   - Similar to [Re-Pair] and [recursive BPE].
-//   - 79 SLOC. Zero dependencies outside stdlib. CGo-free.
+//   - 79 SLOC. Zero non-stdlib dependencies. CGo-free.
 //   - No wire/transport format, hence "Abstract".
 //
 // ACE is not practical for large inputs. Both encoder and decoder consume

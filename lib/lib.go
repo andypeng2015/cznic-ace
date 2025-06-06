@@ -9,6 +9,7 @@ package ace // import "modernc.org/ace/lib"
 
 import (
 	"io"
+	"math/bits"
 	"slices"
 	"sync"
 )
@@ -106,18 +107,19 @@ func (e *encoder) writeBit(b byte) error {
 	if b != 0 {
 		b = 1
 	}
+	// trc("bit %v", b)
 	e.bitBuf |= b << (7 - e.bitBufBits)
 	e.bitBufBits++
+	e.dstBitsWritten++
 	return nil
 }
 
 func (e *encoder) flushByte() error {
-	trc("%#U", e.bitBuf)
+	//trc("%#U", e.bitBuf)
 	if _, err := e.dst.Write([]byte{e.bitBuf}); err != nil {
 		return err
 	}
 
-	e.dstBitsWritten += 8
 	e.bitBuf = 0
 	e.bitBufBits = 0
 	return nil
@@ -132,10 +134,50 @@ func sup(pos uint32) (r uint32) {
 	return firstMeta + pos - 2
 }
 
-func (e *encoder) write(s uint32) (err error) {
-	// trc("%#U", s)
+func (e *encoder) prefixCode(n, m uint32) (err error) {
 	switch {
-	case s <= 0x7f:
+	case n >= m || m == 0:
+		panic(todo("", n, m))
+	case m == 1:
+		return nil
+	default:
+		bits := bits.Len32(m - 1)
+		cutoff := uint32(1)<<bits - m
+		switch {
+		case n < cutoff:
+			bits--
+		default:
+			n += cutoff
+		}
+		for m = 1 << (bits - 1); m != 0; m >>= 1 {
+			var bit byte
+			if n&m != 0 {
+				bit = 1
+			}
+			if err = e.writeBit(bit); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+}
+
+func (e *encoder) meta(n, sup uint32) (err error) {
+	if !e.mode8bit {
+		sup++
+	}
+	// trc("n=%#U M=%#U)", n-firstMeta, sup+1-firstMeta)
+	// defer trc("----")
+	if err = e.writeBit(1); err != nil {
+		return err
+	}
+
+	return e.prefixCode(n-firstMeta, sup+1-firstMeta)
+}
+
+func (e *encoder) write(n uint32) (err error) {
+	switch {
+	case n <= 0x7f:
 		if e.mode8bit {
 			if err = e.writeBit(0); err != nil {
 				return err
@@ -143,25 +185,33 @@ func (e *encoder) write(s uint32) (err error) {
 		}
 
 		for m := byte(0x80); m != 0; m >>= 1 {
-			if err = e.writeBit(byte(s) & m); err != nil {
+			if err = e.writeBit(byte(n) & m); err != nil {
 				return err
 			}
 		}
 		return nil
-	case s <= 0xff:
-		panic(todo("%#U", s))
-	default:
-		if err = e.writeBit(1); err != nil {
+	case n < firstMeta:
+		if !e.mode8bit {
+			sup := sup(e.pos)
+			if err = e.meta(sup, sup); err != nil {
+				return err
+			}
+
+			e.mode8bit = true
+		}
+
+		if err = e.writeBit(0); err != nil {
 			return err
 		}
 
-		trc("s=%#U", s)
-		sup := sup(e.pos)
-		if !e.mode8bit {
-			s++
-			sup++
+		for m := byte(0x80); m != 0; m >>= 1 {
+			if err = e.writeBit(byte(n) & m); err != nil {
+				return err
+			}
 		}
-		panic(todo("e.pos=%v e.mode8bit=%v %#U sup=%#U", e.pos, e.mode8bit, s, sup))
+		return nil
+	default:
+		return e.meta(n, sup(e.pos))
 	}
 }
 
@@ -183,6 +233,11 @@ func (e *encoder) flush() (err error) {
 			return err
 		}
 	}
+
+	if e.bitBufBits != 0 {
+		return e.flushByte()
+	}
+
 	return nil
 }
 
@@ -281,11 +336,6 @@ func Compress(dst io.Writer, src io.Reader) (r, w int64, err error) {
 
 		r++
 		b := e.srcBuf[0]
-		trc("b=%#U", b)
-		if !e.mode8bit && b >= 0x80 {
-			panic(todo(""))
-		}
-
 		if err = e.encode(uint32(b)); err != nil {
 			return -1, -1, err
 		}

@@ -18,7 +18,7 @@ edit:
 
 editor:
 	gofmt -l -s -w *.go
-	go test
+	go test -run Test$
 	go install -v
 	staticcheck
 
