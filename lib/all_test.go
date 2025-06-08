@@ -20,22 +20,25 @@ func TestMain(m *testing.M) {
 func Test(t *testing.T) {
 	for _, v := range []string{
 		"abcabdabcabd",
-		// "example_goabi0.ssa",
-		// "bbpe",
-		// "enwik3",
-		// "enwik4",
-		// "enwik5",
-		// "enwik6",
-		// "enwik7",
-		// "enwik8",
-		// "enwik9",
-		// "gettysburg",
-		// "gettysburgx10",
-		// "gettysburgx100",
-		// "zero3",
-		// "zero4",
-		// "zero5",
-		// "zero6",
+		"example_goabi0.ssa",
+		"bbpe",
+		"enwik3",
+		"enwik4",
+		"enwik5",
+		"enwik6",
+		"enwik7",
+		"enwik8",
+		"enwik9",
+		"gettysburg",
+		"gettysburgx10",
+		"gettysburgx100",
+		"zero3",
+		"zero4",
+		"zero5",
+		"zero6",
+		"zero7",
+		"zero8",
+		"zero9",
 	} {
 		in := filepath.Join("..", "testdata", v)
 		b, err := os.ReadFile(in)
@@ -58,7 +61,7 @@ func Test(t *testing.T) {
 		// trc("|% x|", decoded)
 		td := time.Since(t0)
 		t.Logf(
-			"%-18s syms in=%9v syms out=%7v k=%5.2f%% te=%15v td=%15v",
+			"%-18s syms in=%10v syms out=%9v k=%5.2f%% te=%15v td=%15v",
 			v, len(b), len(encoded), float64(len(encoded))/float64(len(b))*100, te, td,
 		)
 		if !bytes.Equal(b, decoded) {
@@ -132,6 +135,7 @@ func testEncode(t testing.TB, in []byte) (r []byte) {
 		t.Fatal(err)
 	}
 
+	// trc("r=%#0x w=%#0x", rBytes, wBits)
 	return dst.Bytes()
 }
 

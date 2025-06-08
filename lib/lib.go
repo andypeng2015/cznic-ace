@@ -32,8 +32,8 @@ Symbols 0x00-0x7f:
 	- If in 8-bit mode another "0" bit.
 	- Symbol bits 6 to bit 0, in that order (MSB first).
 
-This is preferential treatment for very short ASCII texts, like say "item" that
-we cannot compress well or at all. At least we will not expand them.
+This is preferential treatment for short ASCII texts, like say "item" that we
+cannot compress well or at all, but we don't want to expand them.
 
 Symbols 0x80-0xff: (only in 8-bit mode)
 	- One "0" bit.
@@ -107,7 +107,6 @@ func (e *encoder) writeBit(b byte) error {
 	if b != 0 {
 		b = 1
 	}
-	// trc("bit %v", b)
 	e.bitBuf |= b << (7 - e.bitBufBits)
 	e.bitBufBits++
 	e.dstBitsWritten++
@@ -115,7 +114,6 @@ func (e *encoder) writeBit(b byte) error {
 }
 
 func (e *encoder) flushByte() error {
-	//trc("%#U", e.bitBuf)
 	if _, err := e.dst.Write([]byte{e.bitBuf}); err != nil {
 		return err
 	}
@@ -167,8 +165,6 @@ func (e *encoder) meta(n, sup uint32) (err error) {
 	if !e.mode8bit {
 		sup++
 	}
-	// trc("n=%#U M=%#U)", n-firstMeta, sup+1-firstMeta)
-	// defer trc("----")
 	if err = e.writeBit(1); err != nil {
 		return err
 	}
@@ -194,7 +190,7 @@ func (e *encoder) write(n uint32) (err error) {
 	case n < firstMeta:
 		if !e.mode8bit {
 			sup := sup(e.pos)
-			if err = e.meta(sup, sup); err != nil {
+			if err = e.meta(sup+1, sup); err != nil {
 				return err
 			}
 
@@ -235,7 +231,7 @@ func (e *encoder) flush() (err error) {
 		}
 	}
 
-	if e.bitBufBits != 0 && e.bitBuf != 0 {
+	if e.bitBufBits != 0 {
 		return e.flushByte()
 	}
 
@@ -243,16 +239,10 @@ func (e *encoder) flush() (err error) {
 }
 
 func (e *encoder) reduce() (err error) {
-	// trc("====")
-	// trc("<-%#U", e.window)
-	// defer func() {
-	// 	trc("->%#U", e.window)
-	// }()
 	for i := e.reduceIndex; i < len(e.window)-1; i++ {
 		p := pair{e.window[i], e.window[i+1]}
 		if pos, ok := e.pair2Pos[p]; ok {
 			e.window[i] = uint32(pos) + firstMeta
-			// trc("%v:%#U pos=%v firstMeta=%#U", i, e.window, pos, firstMeta)
 			e.window = slices.Delete(e.window, i+1, i+2)
 			e.reduceIndex = max(0, i-1)
 			return
@@ -348,7 +338,6 @@ func (d *decoder) reset(hard bool) (r *decoder) {
 }
 
 func (d *decoder) readBit() (r byte, err error) {
-	// defer func() { trc("bit=%#0x err=%v", r, err) }()
 	if d.bitBufBits == 0 {
 		if _, err := d.src.Read(d.srcBuf[:]); err != nil {
 			return 0, err
@@ -357,22 +346,15 @@ func (d *decoder) readBit() (r byte, err error) {
 		d.rBytes++
 		d.bitBuf = d.srcBuf[0]
 		d.bitBufBits = 8
-		// trc("buffered %#0x", d.bitBuf)
 	}
 	d.bitBufBits--
 	return d.bitBuf >> d.bitBufBits & 1, nil
 }
 
 func (d *decoder) readBits(n uint32) (r uint32, err error) {
-	// trc("---- n=%v", n)
-	// defer func() { trc("     r=%#0x err=%v", r, err) }()
 	var b byte
 	for i := uint32(0); i < n; i++ {
 		if b, err = d.readBit(); err != nil {
-			if err == io.EOF && i != 0 {
-				return r << (n - i), nil
-			}
-
 			return 0, err
 		}
 
@@ -402,7 +384,6 @@ func (d *decoder) decode0(sym uint32) (err error) {
 
 // decode adds the expansion of 'sym' to the decoded sequence.
 func (d *decoder) decode(sym uint32) (err error) {
-	//trc("%#U", sym)
 	if err = d.decode0(sym); err != nil {
 		return err
 	}
@@ -431,7 +412,7 @@ func (d *decoder) prefixCode(m uint32) (r uint32, err error) {
 	}
 
 	bit, err := d.readBit()
-	if err != nil {
+	if err != nil && err != io.EOF {
 		return 0, err
 	}
 
@@ -485,8 +466,9 @@ func Decompress(dst io.Writer, src io.Reader) (r, w int64, err error) {
 				return 0, 0, err
 			}
 
-			if s == sup && !d.mode8bit {
-				panic(todo(""))
+			if s+firstMeta == sup && !d.mode8bit {
+				d.mode8bit = true
+				continue
 			}
 
 			if err = d.decode(s + firstMeta); err != nil {
