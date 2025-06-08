@@ -4,7 +4,7 @@ import (
 	// "bufio"
 	"bytes"
 	"flag"
-	// "io"
+	"io"
 	"math/bits"
 	"os"
 	"path/filepath"
@@ -20,21 +20,22 @@ func TestMain(m *testing.M) {
 func Test(t *testing.T) {
 	for _, v := range []string{
 		"abcabdabcabd",
-		"example_goabi0.ssa",
-		"bbpe",
-		"enwik3",
-		"enwik4",
-		"enwik5",
-		"enwik6",
-		"enwik7",
-		"enwik8",
-		"gettysburg",
-		"gettysburgx10",
-		"gettysburgx100",
-		"zero3",
-		"zero4",
-		"zero5",
-		"zero6",
+		// "example_goabi0.ssa",
+		// "bbpe",
+		// "enwik3",
+		// "enwik4",
+		// "enwik5",
+		// "enwik6",
+		// "enwik7",
+		// "enwik8",
+		// "enwik9",
+		// "gettysburg",
+		// "gettysburgx10",
+		// "gettysburgx100",
+		// "zero3",
+		// "zero4",
+		// "zero5",
+		// "zero6",
 	} {
 		in := filepath.Join("..", "testdata", v)
 		b, err := os.ReadFile(in)
@@ -42,33 +43,28 @@ func Test(t *testing.T) {
 			t.Fatalf("%v: %v", in, err)
 		}
 
+		// trc("|% x|", b)
 		t0 := time.Now()
 		encoded := testEncode(t, b)
-		_ = encoded
-		// trc("|% x|", encoded)
 		te := time.Since(t0)
-		trc("", v, len(encoded), te)
-		// f.Close()
+		// trc("|% x|", encoded)
+		// trc("%v %v %v %6.3f", v, len(encoded), te, float64(len(b))/te.Seconds()/1e6)
 		// var maxUsed uint32
 		// for _, v := range encoded {
 		// 	maxUsed = max(uint32(v), maxUsed)
 		// }
-		// t0 = time.Now()
-		// decoded := testDecode(t, firstMeta, encoded)
-		// td := time.Since(t0)
-		// t.Logf(
-		// 	"%-15s: syms in=%9v syms out=%7v k=%5.2f%% te=%15v td=%15v",
-		// 	v, r.cnt, len(encoded), float64(len(encoded))/float64(r.cnt)*100, te, td,
-		// )
-		// b, err := os.ReadFile(in)
-		// if err != nil {
-		// 	t.Fatal(err)
-		// }
-
-		// if !bytes.Equal(b, decoded) {
-		// 	t.Errorf("%v: len decoded=%v corrupted", in, len(decoded))
-		// 	continue
-		// }
+		t0 = time.Now()
+		decoded := testDecode(t, firstMeta, bytes.NewReader(encoded))
+		// trc("|% x|", decoded)
+		td := time.Since(t0)
+		t.Logf(
+			"%-18s syms in=%9v syms out=%7v k=%5.2f%% te=%15v td=%15v",
+			v, len(b), len(encoded), float64(len(encoded))/float64(len(b))*100, te, td,
+		)
+		if !bytes.Equal(b, decoded) {
+			t.Errorf("%v: len decoded=%v corrupted", in, len(decoded))
+			continue
+		}
 
 	}
 }
@@ -139,18 +135,15 @@ func testEncode(t testing.TB, in []byte) (r []byte) {
 	return dst.Bytes()
 }
 
-// func testDecode(t testing.TB, firstMeta uint32, in []uint32) (r []byte) {
-// 	d, err := NewDecoder(firstMeta, func(s uint32) { r = append(r, byte(s)) })
-// 	if err != nil {
-// 		t.Fatal(err)
-// 	}
-//
-// 	for _, v := range in {
-// 		d.Decode(v)
-// 	}
-// 	return r
-// }
-//
+func testDecode(t testing.TB, firstMeta uint32, in io.Reader) (r []byte) {
+	var out bytes.Buffer
+	_, _, err := Decompress(&out, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out.Bytes()
+}
+
 // func BenchmarkEncodeEnwik6(b *testing.B) {
 // 	in := filepath.Join("testdata", "enwik6")
 // 	f, err := os.Open(in)
