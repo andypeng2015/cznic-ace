@@ -2,9 +2,10 @@
 //
 // This particular implementation:
 //
-//   - Limits the memory usage in exchange for worse compression ratio, making
-//     it usable for compressing also large streams.
-//   - Specializes on low overhead when compressing short texts.
+//   - Can handle streams of arbitrary length.
+//   - Trades compression ratio for limiting the maximum memory usage.
+//   - Encoder never expands ASCII-only streams but still compresses them when
+//     possible.
 package ace // import "modernc.org/ace/lib"
 
 import (
@@ -28,7 +29,7 @@ var (
 # Symbol encoding
 
 Symbols 0x00-0x7f:
-	- One "0" bit.
+	- One "0" bit. (Type "0" symbol marker)
 	- If in 8-bit mode another "0" bit.
 	- Symbol bits 6 to bit 0, in that order (MSB first).
 
@@ -36,11 +37,16 @@ This is preferential treatment for short ASCII texts, like say "item" that we
 cannot compress well or at all, but we don't want to expand them.
 
 Symbols 0x80-0xff: (only in 8-bit mode)
-	- One "0" bit.
+	- One "0" bit. (Type "0" symbol marker)
 	- Symbol bits 7 to bit 0, in that order (MSB first).
 
-All other symbols start with a "1" bit. What follows and how is it to be
-interpreted is context dependent.
+All other symbols start with a "1" bit. (Type "1" symbol marker)
+What follows and how is it to be interpreted is context dependent.
+
+If the encoded output last symbol is type "0" and the symbol content bits are
+not all zero and the symbol content bits have an all-zero bits trailer and this
+zero bits trailer partially or in full falls into the last byte of the encoded
+output then this byte can be and is dropped.
 
 */
 
@@ -64,6 +70,7 @@ type encoder struct {
 	srcBuf         [1]byte
 	window         []uint32
 
+	canDrop  bool // Last, all zero bits of an incomplete output byte can be dropped.
 	mode8bit bool // Initial mode is 7 bit.
 }
 
@@ -91,6 +98,7 @@ func (e *encoder) reset(hard bool) (r *encoder) {
 	if hard {
 		e.bitBuf = 0
 		e.bitBufBits = 0
+		e.canDrop = false
 		e.dst = nil
 		e.dstBitsWritten = 0
 	}
@@ -173,6 +181,7 @@ func (e *encoder) meta(n, sup uint32) (err error) {
 }
 
 func (e *encoder) write(n uint32) (err error) {
+	e.canDrop = false
 	switch {
 	case n <= 0x7f:
 		if e.mode8bit {
@@ -186,6 +195,7 @@ func (e *encoder) write(n uint32) (err error) {
 				return err
 			}
 		}
+		e.canDrop = n != 0
 		return nil
 	case n < firstMeta:
 		if !e.mode8bit {
@@ -206,6 +216,7 @@ func (e *encoder) write(n uint32) (err error) {
 				return err
 			}
 		}
+		e.canDrop = n != 0
 		return nil
 	default:
 		return e.meta(n, sup(e.pos))
@@ -232,7 +243,11 @@ func (e *encoder) flush() (err error) {
 	}
 
 	if e.bitBufBits != 0 {
-		return e.flushByte()
+		if !e.canDrop || e.bitBuf != 0 {
+			return e.flushByte()
+		}
+
+		e.dstBitsWritten -= int64(e.bitBufBits)
 	}
 
 	return nil
@@ -266,9 +281,8 @@ func (e *encoder) reduce() (err error) {
 	return nil
 }
 
-// Compress encodes 'src' into 'dst'. Returns the number of bytes read, number
-// of bits written and an error, if any.
-func Compress(dst io.Writer, src io.Reader) (rBytes, wBits int64, err error) {
+// Compress encodes 'src' into 'dst'.
+func Compress(dst io.Writer, src io.Reader) (bytesRead, bitsWritten int64, err error) {
 	e := newEncoder()
 	e.dst = dst
 
@@ -286,10 +300,10 @@ func Compress(dst io.Writer, src io.Reader) (rBytes, wBits int64, err error) {
 				return -1, -1, err
 			}
 
-			return rBytes, e.dstBitsWritten, nil
+			return bytesRead, e.dstBitsWritten, nil
 		}
 
-		rBytes++
+		bytesRead++
 		b := e.srcBuf[0]
 		if err = e.encode(uint32(b)); err != nil {
 			return -1, -1, err
@@ -310,7 +324,8 @@ type decoder struct {
 	srcBuf     [1]byte
 	wBytes     int64
 
-	mode8bit bool // Initial mode is 7 bit.
+	acceptEOF bool // Accept premature EOF in readBits, see canDrop in encoder
+	mode8bit  bool // Initial mode is 7 bit.
 }
 
 // newDecoder returns a newly created Decoder. `write' is called to output symbols.
@@ -353,11 +368,19 @@ func (d *decoder) readBit() (r byte, err error) {
 
 func (d *decoder) readBits(n uint32) (r uint32, err error) {
 	var b byte
+	seenNonZeroBit := false
 	for i := uint32(0); i < n; i++ {
 		if b, err = d.readBit(); err != nil {
+			if err == io.EOF && d.acceptEOF && seenNonZeroBit {
+				return (r << (n - i)), nil
+			}
+
 			return 0, err
 		}
 
+		if b != 0 {
+			seenNonZeroBit = true
+		}
 		r = r<<1 | uint32(b)
 	}
 	return r, nil
@@ -420,7 +443,7 @@ func (d *decoder) prefixCode(m uint32) (r uint32, err error) {
 }
 
 // Decompress decodes 'src' into 'dst'.
-func Decompress(dst io.Writer, src io.Reader) (r, w int64, err error) {
+func Decompress(dst io.Writer, src io.Reader) (bytesRead, bytesWritten int64, err error) {
 	d := newDecoder(dst, src)
 
 	defer func() {
@@ -441,6 +464,7 @@ func Decompress(dst io.Writer, src io.Reader) (r, w int64, err error) {
 
 		switch {
 		case b == 0:
+			d.acceptEOF = true
 			n := uint32(7)
 			if d.mode8bit {
 				n++
@@ -458,6 +482,7 @@ func Decompress(dst io.Writer, src io.Reader) (r, w int64, err error) {
 				return 0, 0, err
 			}
 		default:
+			d.acceptEOF = false
 			sup := sup(uint32(len(d.grammar)))
 			if !d.mode8bit {
 				sup++
