@@ -3,7 +3,7 @@
 //
 // # Highlights
 //
-//   - ASCII-only streams handed to Compress pass through compressed of
+//   - ASCII-only streams handed to Compress pass through compressed or
 //     unchanged, they never expand.
 //   - ASCII-only streams handed to Decompress pass through unchanged.
 //   - Suitable for inputs up to ~100M. Usable for inputs up to ~1GB but the
