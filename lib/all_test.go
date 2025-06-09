@@ -1,16 +1,39 @@
 package ace // import "modernc.org/ace/lib"
 
 import (
-	// "bufio"
 	"bytes"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
-	"time"
 )
+
+var testFiles = []string{
+	"abcabdabcabd",
+	"example_goabi0.ssa",
+	"bbpe",
+	"logo.png",
+	"enwik3",
+	"enwik4",
+	"enwik5",
+	"enwik6",
+	// "enwik7",
+	// "enwik8",
+	// "enwik9",
+	"gettysburg",
+	"gettysburgx10",
+	"gettysburgx100",
+	"zero3",
+	"zero4",
+	"zero5",
+	"zero6",
+	// "zero7",
+	// "zero8",
+	// "zero9",
+}
 
 func TestMain(m *testing.M) {
 	flag.Parse()
@@ -18,51 +41,19 @@ func TestMain(m *testing.M) {
 }
 
 func Test(t *testing.T) {
-	for _, v := range []string{
-		"abcabdabcabd",
-		"example_goabi0.ssa",
-		"bbpe",
-		"enwik3",
-		"enwik4",
-		"enwik5",
-		"enwik6",
-		// "enwik7",
-		// "enwik8",
-		// "enwik9",
-		"gettysburg",
-		"gettysburgx10",
-		"gettysburgx100",
-		"zero3",
-		"zero4",
-		"zero5",
-		"zero6",
-		// "zero7",
-		// "zero8",
-		// "zero9",
-	} {
+	for _, v := range testFiles {
 		in := filepath.Join("..", "testdata", v)
 		b, err := os.ReadFile(in)
 		if err != nil {
 			t.Fatalf("%v: %v", in, err)
 		}
 
-		// trc("|% x|", b)
-		t0 := time.Now()
 		encoded := testEncode(t, b)
-		te := time.Since(t0)
-		// trc("|% x|", encoded)
-		// trc("%v %v %v %6.3f", v, len(encoded), te, float64(len(b))/te.Seconds()/1e6)
-		// var maxUsed uint32
-		// for _, v := range encoded {
-		// 	maxUsed = max(uint32(v), maxUsed)
-		// }
-		t0 = time.Now()
 		decoded := testDecode(t, firstMeta, bytes.NewReader(encoded))
-		// trc("|% x|", decoded)
-		td := time.Since(t0)
+		k := float64(len(encoded)) / float64(len(b))
 		t.Logf(
-			"%-18s syms in=%10v syms out=%9v k=%5.2f%% te=%15v td=%15v",
-			v, len(b), len(encoded), float64(len(encoded))/float64(len(b))*100, te, td,
+			"%-18s bytes in=%10v bytes out=%9v k=%5.2f%% bits/byte=%5.2f",
+			v, len(b), len(encoded), 100*k, 8*k,
 		)
 		if !bytes.Equal(b, decoded) {
 			t.Errorf("%v: len decoded=%v corrupted", in, len(decoded))
@@ -79,7 +70,6 @@ func testEncode(t testing.TB, in []byte) (r []byte) {
 		t.Fatal(err)
 	}
 
-	// trc("r=%#0x w=%#0x", rBytes, wBits)
 	return dst.Bytes()
 }
 
@@ -92,96 +82,60 @@ func testDecode(t testing.TB, firstMeta uint32, in io.Reader) (r []byte) {
 	return out.Bytes()
 }
 
-// func BenchmarkEncodeEnwik6(b *testing.B) {
-// 	in := filepath.Join("testdata", "enwik6")
-// 	f, err := os.Open(in)
-// 	if err != nil {
-// 		b.Fatalf("%v: %v", in, err)
-// 	}
-//
-// 	defer f.Close()
-//
-// 	r := &reader{Reader: bufio.NewReader(f)}
-// 	b.ReportAllocs()
-// 	b.ResetTimer()
-// 	b.SetBytes(1e6)
-// 	for i := 0; i < b.N; i++ {
-// 		if _, err := f.Seek(0, io.SeekStart); err != nil {
-// 			b.Fatal(err)
-// 		}
-//
-// 		r.Reader.Reset(f)
-// 		testEncode(b, firstMeta, r)
-// 	}
-// }
-//
-// func BenchmarkEncodeZero6(b *testing.B) {
-// 	in := filepath.Join("testdata", "zero6")
-// 	f, err := os.Open(in)
-// 	if err != nil {
-// 		b.Fatalf("%v: %v", in, err)
-// 	}
-//
-// 	defer f.Close()
-//
-// 	r := &reader{Reader: bufio.NewReader(f)}
-// 	b.ReportAllocs()
-// 	b.ResetTimer()
-// 	b.SetBytes(1e6)
-// 	for i := 0; i < b.N; i++ {
-// 		if _, err := f.Seek(0, io.SeekStart); err != nil {
-// 			b.Fatal(err)
-// 		}
-//
-// 		r.Reader.Reset(f)
-// 		testEncode(b, firstMeta, r)
-// 	}
-// }
-//
-// func BenchmarkDecodeEnwik6(b *testing.B) {
-// 	in := filepath.Join("testdata", "enwik6")
-// 	f, err := os.Open(in)
-// 	if err != nil {
-// 		b.Fatalf("%v: %v", in, err)
-// 	}
-//
-// 	defer f.Close()
-//
-// 	enc := testEncode(b, firstMeta, &reader{Reader: bufio.NewReader(f)})
-//
-// 	b.ReportAllocs()
-// 	b.ResetTimer()
-// 	b.SetBytes(1e6)
-// 	for i := 0; i < b.N; i++ {
-// 		testDecode(b, firstMeta, enc)
-// 	}
-// }
-//
-// func BenchmarkDecodeZero6(b *testing.B) {
-// 	in := filepath.Join("testdata", "zero6")
-// 	f, err := os.Open(in)
-// 	if err != nil {
-// 		b.Fatalf("%v: %v", in, err)
-// 	}
-//
-// 	defer f.Close()
-//
-// 	enc := testEncode(b, firstMeta, &reader{Reader: bufio.NewReader(f)})
-//
-// 	b.ReportAllocs()
-// 	b.ResetTimer()
-// 	b.SetBytes(1e6)
-// 	for i := 0; i < b.N; i++ {
-// 		testDecode(b, firstMeta, enc)
-// 	}
-// }
+func BenchmarkEncode(b *testing.B) {
+	discard := io.Discard
+	for _, v := range testFiles {
+		in, err := os.ReadFile(filepath.Join("..", "testdata", v))
+		if err != nil {
+			b.Fatalf("%v: %v", in, err)
+		}
+		b.Run(v, func(b *testing.B) {
+			b.SetBytes(int64(len(in)))
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				r := bytes.NewBuffer(in)
+				if _, _, err := Compress(discard, r); err != nil {
+					b.Fatal(err)
+				}
+
+			}
+		})
+	}
+}
+
+func BenchmarkDecode(b *testing.B) {
+	discard := io.Discard
+	for _, v := range testFiles {
+		in, err := os.ReadFile(filepath.Join("..", "testdata", v))
+		if err != nil {
+			b.Fatalf("%v: %v", in, err)
+		}
+
+		w := bytes.NewBuffer(nil)
+		if _, _, err := Compress(w, bytes.NewBuffer(in)); err != nil {
+			b.Fatal(err)
+		}
+		b.Run(v, func(b *testing.B) {
+			b.ReportAllocs()
+			b.SetBytes(int64(len(in)))
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, _, err := Decompress(discard, bytes.NewBuffer(w.Bytes())); err != nil {
+					b.Fatal(err)
+				}
+
+			}
+		})
+	}
+}
 
 func Example_shortText() {
 	const src = "abcabdabcabd"
 	fmt.Printf("src          |% x| bytes=%2v\n", src, len(src))
 
 	compressed := bytes.NewBuffer(nil)
-	_, nbits, err := Compress(compressed, bytes.NewReader([]byte(src)))
+	_, nbits, err := Compress(compressed, strings.NewReader(src))
 	if err != nil {
 		panic(err.Error())
 	}

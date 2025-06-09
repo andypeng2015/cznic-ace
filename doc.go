@@ -1,17 +1,16 @@
 // Package ace provides an Abstract Compression Engine for lossless entropy
 // coding/decoding.
 //
-//   - No fixed dictionary. Encoder learns from its input.
-//   - No dictionary to save or transport. Output is self-describing except
-//     for 'firstMeta'.
+// # Highlights
+//
 //   - Similar to [Re-Pair] and [recursive BPE].
-//   - 79 SLOC. Zero non-stdlib dependencies. CGo-free.
+//   - Zero non-stdlib dependencies. CGo-free.
 //   - No wire/transport format, hence "Abstract".
 //
 // ACE is not practical for large inputs. Both encoder and decoder consume
-// several bytes of memory per symbol.
+// multiple bytes of memory per symbol.
 //
-// Maximum output sequence is 2^32 symbols. Many machines will run out of
+// Maximum compressed sequence is 2^32 symbols. Many machines will run out of
 // memory long before handling sequences of such length.
 //
 // It is usually possible to encode and later decode a 10^9 symbol sequence on

@@ -1,12 +1,9 @@
-.PHONY:	all clean edit editor test benchmark benchstat
+.PHONY:	all clean edit editor test benchmark
 
 all:
 
 benchmark:
-	go test -run @ -bench .
-
-benchstat:
-	go test -run @ -bench=. -count=10
+	go test -timeout 24h -run @ -bench .
 
 clean:
 	rm -f log-* cpu.test mem.test *.out
