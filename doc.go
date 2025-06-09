@@ -1,17 +1,16 @@
 // Package ace provides an Abstract Compression Engine for lossless entropy
 // coding/decoding.
 //
-//   - No fixed dictionary. Encoder learns from its input.
-//   - No dictionary to save or transport. Output is self-describing except
-//     for 'firstMeta'.
+// # Highlights
+//
 //   - Similar to [Re-Pair] and [recursive BPE].
-//   - Less than 80 SLOC. Zero dependencies outside stdlib. CGo-free.
+//   - Zero non-stdlib dependencies. CGo-free.
 //   - No wire/transport format, hence "Abstract".
 //
 // ACE is not practical for large inputs. Both encoder and decoder consume
-// several bytes of memory per symbol.
+// multiple bytes of memory per symbol.
 //
-// Maximum output sequence is 2^32 symbols. Many machines will run out of
+// Maximum compressed sequence is 2^32 symbols. Many machines will run out of
 // memory long before handling sequences of such length.
 //
 // It is usually possible to encode and later decode a 10^9 symbol sequence on
@@ -39,14 +38,15 @@
 //
 // Notes:
 //
-//  - abcabdabcabd content is "abcabdabcabd".
-//  - enwikN is the first 10^N bytes from [enwik9].
-//  - gettysburg is by [A. Lincoln].
-//  - gettysburgxN is N copies of gettysburg concatenated.
-//  - zeroN is 10^N zero bytes.
-//  - k = (number of output symbols) / (number of input symbols). Smaller 'k' is better.
-//  - te = time to encode
-//  - td = time to decode
+//   - abcabdabcabd content is "abcabdabcabd".
+//   - bbpe is from [What is BBPE -- Tokenizer behind LLMs].
+//   - enwikN is the first 10^N bytes from [enwik9].
+//   - gettysburg is by [A. Lincoln].
+//   - gettysburgxN is N copies of gettysburg concatenated.
+//   - zeroN is 10^N zero bytes.
+//   - k = (number of output symbols) / (number of input symbols). Smaller 'k' is better.
+//   - te = time to encode
+//   - td = time to decode
 //
 // # Performance
 //
@@ -63,4 +63,5 @@
 // [Re-Pair]: https://en.wikipedia.org/wiki/Re-Pair
 // [enwik9]: http://prize.hutter1.net/
 // [recursive BPE]: https://en.wikipedia.org/wiki/Byte-pair_encoding
+// [What is BBPE -- Tokenizer behind LLMs]: https://www.kaggle.com/code/binfeng2021/what-is-bbpe-tokenizer-behind-llms?scriptVersionId=174016335&cellId=39
 package ace // import "modernc.org/ace"

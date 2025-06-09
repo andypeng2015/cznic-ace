@@ -1,0 +1,16 @@
+# SSA for TCC test 00_assignment.c
+export function w $xmain() {
+@start.0
+	%a.0 =w copy 0
+	%a.0 =w copy 42
+	%._w =w call $printf(l $.0,...,w %a.0,)
+	%b.1 =w copy 64
+	%._w =w call $printf(l $.0,...,w %b.1,)
+	%c.2 =w copy 12
+	%d.3 =w copy 34
+	%._w =w call $printf(l $.1,...,w %c.2,w %d.3,)
+	ret 0
+}
+
+data $.0 = { b "%d\n\x00" }
+data $.1 = { b "%d, %d\n\x00" }
